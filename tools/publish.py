@@ -54,6 +54,7 @@ def manuscript():
         text = path.read_text()
         text = re.split(r"^> .*?\n\n", text, maxsplit=1, flags=re.M)[1]
         text = re.sub(r"<!-- /?result[^>]*-->\n?", "", text)
+        text = re.sub(r"<!-- nav -->.*?<!-- /nav -->\n?", "", text, flags=re.S)  # 前後の章へのリンクは PDF では使わない
         text = text.replace("../images/", (ROOT / "course/images").as_uri() + "/")
         # 原稿内の相対リンクは PDF では使えないので文字だけ残す
         text = re.sub(r"\[([^\]]+)\]\((?!file:)[^)]*\.(?:md|sql|py|csv)\)", r"\1", text)
