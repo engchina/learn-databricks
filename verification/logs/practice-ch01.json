@@ -1,0 +1,30 @@
+{
+ "file": "practice/ch01.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "神田店の二つの注文の合計を一度に計算する",
+   "expect_error": false,
+   "sql": "SELECT 1200 * 2 + 800 * 3 AS kanda_yen;\n",
+   "started_utc": "2026-12-08T04:18:41+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "kanda_yen"
+      ],
+      [
+       "4800"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T04:18:44+00:00"
+}

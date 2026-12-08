@@ -1,0 +1,195 @@
+{
+ "file": "sql/ch06.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "原票を 1 行ずつ文字列として読む",
+   "expect_error": false,
+   "sql": "SELECT value\nFROM read_files('/Volumes/workspace/bookshop/raw/orders.csv', format => 'text');\n",
+   "started_utc": "2026-12-08T04:59:25+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "value"
+      ],
+      [
+       "id,day,shop,book,qty,price"
+      ],
+      [
+       "101,2026-04-01,Kanda,A,2,1200"
+      ],
+      [
+       "102,2026-04-01,Ueno,B,1,800"
+      ],
+      [
+       "103,2026-04-02,Kanda,B,3,800"
+      ],
+      [
+       "104,2026-04-02,Ueno,C,1,1500"
+      ],
+      [
+       "105,2026-04-03,Kanda,C,2,1500"
+      ],
+      [
+       "106,2026-04-03,Ueno,A,1,1200"
+      ]
+     ],
+     "row_count": "7",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "1 行目を列名として CSV を読む",
+   "expect_error": false,
+   "sql": "SELECT *\nFROM read_files(\n  '/Volumes/workspace/bookshop/raw/orders.csv',\n  format => 'csv',\n  header => true\n);\n",
+   "started_utc": "2026-12-08T05:00:20+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price",
+       "_rescued_data"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "2",
+       "1200",
+       "null"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "1",
+       "800",
+       "null"
+      ],
+      [
+       "103",
+       "2026-04-02",
+       "Kanda",
+       "B",
+       "3",
+       "800",
+       "null"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "Ueno",
+       "C",
+       "1",
+       "1500",
+       "null"
+      ],
+      [
+       "105",
+       "2026-04-03",
+       "Kanda",
+       "C",
+       "2",
+       "1500",
+       "null"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "Ueno",
+       "A",
+       "1",
+       "1200",
+       "null"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "推測された列の型を確かめる",
+   "expect_error": false,
+   "sql": "DESCRIBE QUERY\nSELECT *\nFROM read_files(\n  '/Volumes/workspace/bookshop/raw/orders.csv',\n  format => 'csv',\n  header => true\n);\n",
+   "started_utc": "2026-12-08T04:59:42+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "col_name",
+       "data_type",
+       "comment",
+       "metadata"
+      ],
+      [
+       "id",
+       "int",
+       "null",
+       "null"
+      ],
+      [
+       "day",
+       "date",
+       "null",
+       "null"
+      ],
+      [
+       "shop",
+       "string",
+       "null",
+       "null"
+      ],
+      [
+       "book",
+       "string",
+       "null",
+       "null"
+      ],
+      [
+       "qty",
+       "int",
+       "null",
+       "null"
+      ],
+      [
+       "price",
+       "int",
+       "null",
+       "null"
+      ],
+      [
+       "_rescued_data",
+       "string",
+       "null",
+       "null"
+      ]
+     ],
+     "row_count": "7",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:00:23+00:00"
+}

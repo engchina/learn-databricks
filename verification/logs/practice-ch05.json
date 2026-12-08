@@ -1,0 +1,52 @@
+{
+ "file": "practice/ch05.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "ファイルを一つだけ指定して一覧する",
+   "expect_error": false,
+   "sql": "LIST '/Volumes/workspace/bookshop/raw/orders.csv';\n",
+   "started_utc": "2026-12-08T04:58:18+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "path",
+       "name",
+       "size",
+       "modification_time"
+      ],
+      [
+       "/Volumes/workspace/bookshop/raw/orders.csv",
+       "orders.csv",
+       "202",
+       "1796705858000"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "よくある間違い：/Volumes の後のカタログ名を忘れる",
+   "expect_error": true,
+   "sql": "LIST '/Volumes/bookshop/raw/';\n",
+   "started_utc": "2026-12-08T04:58:23+00:00",
+   "pages": [
+    {
+     "error": "[INVALID_VOLUME_ACCESS] Entry must be a full volume path. Path '/Volumes/bookshop/raw' is incomplete. Expected format: /Volumes/{catalog}/{schema}/{volume}.\n SQLSTATE: 42KDO",
+     "nav": null,
+     "failed_banner": true
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T04:58:26+00:00"
+}

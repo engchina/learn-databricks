@@ -1,0 +1,134 @@
+{
+ "file": "sql/ch04.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "作ったスキーマが一覧に出ることを確かめる",
+   "expect_error": false,
+   "sql": "SHOW SCHEMAS IN workspace;\n",
+   "started_utc": "2026-12-08T04:40:12+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "databaseName"
+      ],
+      [
+       "bookshop"
+      ],
+      [
+       "default"
+      ],
+      [
+       "information_schema"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "スキーマの説明を読む",
+   "expect_error": false,
+   "sql": "DESCRIBE SCHEMA workspace.bookshop;\n",
+   "started_utc": "2026-12-08T04:40:16+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "database_description_item",
+       "database_description_value"
+      ],
+      [
+       "Catalog Name",
+       "workspace"
+      ],
+      [
+       "Namespace Name",
+       "bookshop"
+      ],
+      [
+       "Comment",
+       "神田店と上野店の日報用"
+      ],
+      [
+       "Location",
+       ""
+      ],
+      [
+       "Owner",
+       "<メールアドレス>"
+      ]
+     ],
+     "row_count": "5",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "同じ名前でもう一度作る",
+   "expect_error": true,
+   "sql": "CREATE SCHEMA workspace.bookshop;\n",
+   "started_utc": "2026-12-08T04:40:20+00:00",
+   "pages": [
+    {
+     "error": "[SCHEMA_ALREADY_EXISTS] Cannot create schema ```workspace``.``bookshop``` because it already exists.\nChoose a different name, drop the existing schema, or add the IF NOT EXISTS clause to tolerate pre-existing schema. SQLSTATE: 42P06",
+     "nav": null,
+     "failed_banner": true
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "すでにあれば何もしない書き方で作る",
+   "expect_error": false,
+   "sql": "CREATE SCHEMA IF NOT EXISTS workspace.bookshop\nCOMMENT '神田店と上野店の日報用';\n",
+   "started_utc": "2026-12-08T04:40:24+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "5": {
+   "step": "5",
+   "title": "失敗の後でも一覧が変わっていないことを確かめる",
+   "expect_error": false,
+   "sql": "SHOW SCHEMAS IN workspace LIKE 'book*';\n",
+   "started_utc": "2026-12-08T04:40:29+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "databaseName"
+      ],
+      [
+       "bookshop"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T04:40:32+00:00"
+}

@@ -1,0 +1,32 @@
+{
+ "file": "practice/ch02.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "1 から 100 までの個数と合計を求める",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS n, sum(id) AS total\nFROM range(1, 101);\n",
+   "started_utc": "2026-12-08T04:34:10+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "n",
+       "total"
+      ],
+      [
+       "100",
+       "5050"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T04:34:13+00:00"
+}

@@ -1,0 +1,56 @@
+{
+ "file": "sql/ch02.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "ウェアハウスの版を確かめる",
+   "expect_error": false,
+   "sql": "SELECT current_version().dbsql_version AS dbsql_version;\n",
+   "started_utc": "2026-12-08T04:36:19+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "dbsql_version"
+      ],
+      [
+       "2026.47"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "100 万までの整数を数えて合計する",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS n, sum(id) AS total\nFROM range(1, 1000001);\n",
+   "started_utc": "2026-12-08T04:36:23+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "n",
+       "total"
+      ],
+      [
+       "1000000",
+       "500000500000"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T04:36:26+00:00"
+}

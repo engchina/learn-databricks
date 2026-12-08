@@ -1,0 +1,84 @@
+{
+ "file": "practice/ch06.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "原票の行数と売上合計を求める",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM read_files(\n  '/Volumes/workspace/bookshop/raw/orders.csv',\n  format => 'csv',\n  header => true\n);\n",
+   "started_utc": "2026-12-08T05:01:20+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "6",
+       "11300"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "よくある間違い：ファイル名を打ち間違える",
+   "expect_error": true,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM read_files(\n  '/Volumes/workspace/bookshop/raw/order.csv',\n  format => 'csv',\n  header => true\n);\n",
+   "started_utc": "2026-12-08T05:01:25+00:00",
+   "pages": [
+    {
+     "error": "[CF_PATH_DOES_NOT_EXIST_FOR_READ_FILES] Cannot read files when the input path `/Volumes/workspace/bookshop/raw/order.csv` does not exist. Please make sure the input path exists and re-try. SQLSTATE: 42000",
+     "nav": null,
+     "failed_banner": true
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "header を省略したときの列名を確かめる",
+   "expect_error": false,
+   "sql": "SELECT *\nFROM read_files(\n  '/Volumes/workspace/bookshop/raw/orders.csv',\n  format => 'csv'\n)\nLIMIT 1;\n",
+   "started_utc": "2026-12-08T05:01:30+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price",
+       "_rescued_data"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "2",
+       "1200",
+       "null"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:01:34+00:00"
+}

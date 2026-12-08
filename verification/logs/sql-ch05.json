@@ -1,0 +1,36 @@
+{
+ "file": "sql/ch05.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "ボリュームの中身を一覧する",
+   "expect_error": false,
+   "sql": "LIST '/Volumes/workspace/bookshop/raw/';\n",
+   "started_utc": "2026-12-08T04:58:09+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "path",
+       "name",
+       "size",
+       "modification_time"
+      ],
+      [
+       "/Volumes/workspace/bookshop/raw/orders.csv",
+       "orders.csv",
+       "202",
+       "1796705858000"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T04:58:17+00:00"
+}

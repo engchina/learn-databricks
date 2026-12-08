@@ -1,0 +1,138 @@
+{
+ "file": "sql/ch03.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "workspace カタログのスキーマを一覧する",
+   "expect_error": false,
+   "sql": "SHOW SCHEMAS IN workspace;\n",
+   "started_utc": "2026-12-08T04:38:47+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "databaseName"
+      ],
+      [
+       "default"
+      ],
+      [
+       "information_schema"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "サンプルの tpch スキーマにある表を一覧する",
+   "expect_error": false,
+   "sql": "SHOW TABLES IN samples.tpch;\n",
+   "started_utc": "2026-12-08T04:38:52+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "database",
+       "tableName",
+       "isTemporary"
+      ],
+      [
+       "tpch",
+       "customer",
+       "false"
+      ],
+      [
+       "tpch",
+       "lineitem",
+       "false"
+      ],
+      [
+       "tpch",
+       "nation",
+       "false"
+      ],
+      [
+       "tpch",
+       "orders",
+       "false"
+      ],
+      [
+       "tpch",
+       "part",
+       "false"
+      ],
+      [
+       "tpch",
+       "partsupp",
+       "false"
+      ],
+      [
+       "tpch",
+       "region",
+       "false"
+      ],
+      [
+       "tpch",
+       "supplier",
+       "false"
+      ]
+     ],
+     "row_count": "8",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "三つの階層の名前で表を読む",
+   "expect_error": false,
+   "sql": "SELECT r_regionkey, r_name\nFROM samples.tpch.region\nORDER BY r_regionkey;\n",
+   "started_utc": "2026-12-08T04:38:56+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "r_regionkey",
+       "r_name"
+      ],
+      [
+       "0",
+       "AFRICA"
+      ],
+      [
+       "1",
+       "AMERICA"
+      ],
+      [
+       "2",
+       "ASIA"
+      ],
+      [
+       "3",
+       "EUROPE"
+      ],
+      [
+       "4",
+       "MIDDLE EAST"
+      ]
+     ],
+     "row_count": "5",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T04:38:58+00:00"
+}

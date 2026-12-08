@@ -1,0 +1,46 @@
+{
+ "file": "practice/ch03.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "nation 表の行数を数える",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS nations\nFROM samples.tpch.nation;\n",
+   "started_utc": "2026-12-08T04:38:41+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "nations"
+      ],
+      [
+       "25"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "よくある間違い：カタログとスキーマを省略する",
+   "expect_error": true,
+   "sql": "SELECT count(*) AS nations\nFROM nation;\n",
+   "started_utc": "2026-12-08T04:38:44+00:00",
+   "pages": [
+    {
+     "error": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `nation` cannot be found. Verify the spelling and correctness of the schema and catalog.\nSearch path: [`system`.`session`, `system`.`builtin`, `system`.`ai`, `workspace`.`default`].\nIf you did not qualify the name with a schema, verify the current_schema() output, or qualify the name with the correct schema and catalog.\nTo tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS. SQLSTATE: 42P01; line 2, pos 5",
+     "nav": null,
+     "failed_banner": true
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T04:38:47+00:00"
+}

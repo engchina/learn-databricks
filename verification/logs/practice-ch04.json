@@ -1,0 +1,89 @@
+{
+ "file": "practice/ch04.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "練習用のスキーマを SQL で作る",
+   "expect_error": false,
+   "sql": "CREATE SCHEMA IF NOT EXISTS workspace.bookshop_lab\nCOMMENT '第4章の練習用';\n",
+   "started_utc": "2026-12-08T04:42:38+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "二つのスキーマが並ぶことを確かめる",
+   "expect_error": false,
+   "sql": "SHOW SCHEMAS IN workspace LIKE 'bookshop*';\n",
+   "started_utc": "2026-12-08T04:42:43+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "databaseName"
+      ],
+      [
+       "bookshop"
+      ],
+      [
+       "bookshop_lab"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "練習用のスキーマを削除する",
+   "expect_error": false,
+   "sql": "DROP SCHEMA workspace.bookshop_lab;\n",
+   "started_utc": "2026-12-08T04:42:48+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "削除されたことを確かめる",
+   "expect_error": false,
+   "sql": "SHOW SCHEMAS IN workspace LIKE 'bookshop*';\n",
+   "started_utc": "2026-12-08T04:42:53+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "databaseName"
+      ],
+      [
+       "bookshop"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T04:42:57+00:00"
+}
