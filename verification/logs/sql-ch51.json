@@ -1,0 +1,105 @@
+{
+ "file": "sql/ch51.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "パイプライン用のスキーマと受信箱のボリュームを作る",
+   "expect_error": false,
+   "sql": "CREATE SCHEMA IF NOT EXISTS workspace.bookshop_flow\nCOMMENT 'Lakeflow パイプラインで日報を作る練習用（第6部）';\nCREATE VOLUME IF NOT EXISTS workspace.bookshop_flow.inbox\nCOMMENT '店舗から届いた原票を置く受信箱';\n",
+   "started_utc": "2026-12-08T07:24:54+00:00",
+   "pages": [
+    {
+     "nav": "2ページ中1ページの結果",
+     "text": "OK",
+     "failed_banner": false
+    },
+    {
+     "nav": "2ページ中2ページの結果",
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "受信箱に届いた原票を一覧する",
+   "expect_error": false,
+   "sql": "LIST '/Volumes/workspace/bookshop_flow/inbox/';\n",
+   "started_utc": "2026-12-08T07:36:37+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "path",
+       "name",
+       "size",
+       "modification_time"
+      ],
+      [
+       "/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-01.csv",
+       "orders_2026-04-01.csv",
+       "85",
+       "1796714953000"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "パイプラインが作った orders_raw を読む",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.orders_raw ORDER BY id;\n",
+   "started_utc": "2026-12-08T07:36:44+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price",
+       "rev",
+       "source_file"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "2",
+       "1200",
+       "1",
+       "orders_2026-04-01.csv"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "1",
+       "800",
+       "1",
+       "orders_2026-04-01.csv"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T07:36:51+00:00"
+}

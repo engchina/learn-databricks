@@ -1,0 +1,7 @@
+# @cell 1 4月1日の原票を受信箱に届ける（第51章）
+inbox = "/Volumes/workspace/bookshop_flow/inbox"
+dbutils.fs.put(f"{inbox}/orders_2026-04-01.csv", """id,day,shop,book,qty,price
+101,2026-04-01,Kanda,A,2,1200
+102,2026-04-01,Ueno,B,1,800
+""", overwrite=True)
+display(dbutils.fs.ls(inbox))

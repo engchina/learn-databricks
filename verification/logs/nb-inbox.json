@@ -1,0 +1,35 @@
+{
+ "file": "notebooks/inbox.txt",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "4月1日の原票を受信箱に届ける（第51章）",
+   "expect_error": false,
+   "sql": "inbox = \"/Volumes/workspace/bookshop_flow/inbox\"\ndbutils.fs.put(f\"{inbox}/orders_2026-04-01.csv\", \"\"\"id,day,shop,book,qty,price\n101,2026-04-01,Kanda,A,2,1200\n102,2026-04-01,Ueno,B,1,800\n\"\"\", overwrite=True)\ndisplay(dbutils.fs.ls(inbox))\n",
+   "started_utc": "2026-12-08T07:29:08+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "path",
+       "name",
+       "size",
+       "modificationTime"
+      ],
+      [
+       "dbfs:/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-01.csv",
+       "orders_2026-04-01.csv",
+       "85",
+       "1796714953000"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T07:29:20+00:00"
+}
