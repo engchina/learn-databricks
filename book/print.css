@@ -1,0 +1,35 @@
+@page { size: 182mm 257mm; margin: 0; }
+* {box-sizing:border-box}
+body {margin:0;color:#172c28;font:10.5pt/1.65 "Noto Serif CJK JP",serif;font-feature-settings:"palt"}
+.sheet {width:182mm;height:257mm;padding:14mm 17mm 16mm;position:relative;break-after:page}
+.sheet:last-child {break-after:auto}
+.sheet:nth-child(even) {padding-right:20mm;padding-left:14mm}
+.sheet:nth-child(odd) {padding-left:20mm;padding-right:14mm}
+.running,footer,.eyebrow,h1,h2,h3,.toc a {font-family:"Noto Sans CJK JP",sans-serif}
+.running {border-bottom:.3mm solid #46637b;padding-bottom:2mm;margin-bottom:6mm;color:#3d6257;font-size:8pt;letter-spacing:.08em}
+footer {position:absolute;bottom:7mm;left:17mm;right:17mm;display:flex;justify-content:space-between;color:#4f655c;font-size:8pt}
+.eyebrow {color:#285776;font-size:10pt;letter-spacing:.15em}
+h1 {font-size:22pt;letter-spacing:-.025em;line-height:1.4;margin:2mm 0 4mm}
+h2 {font-size:14pt;margin:5mm 0 2mm;line-height:1.45}
+h3 {font-size:12pt;margin:3mm 0}
+p {margin:2.5mm 0;line-break:strict}
+ul,ol {padding-left:1.6em}
+li {margin:2mm 0}
+pre {margin:3mm 0;padding:3mm 3.5mm;border-left:1mm solid #57718a;background:#f2f4f7;white-space:pre-wrap;overflow-wrap:anywhere;font:9pt/1.48 "DejaVu Sans Mono","Noto Sans Mono CJK JP",monospace}
+code {font-family:"DejaVu Sans Mono","Noto Sans Mono CJK JP",monospace;font-size:.94em}
+pre code {font:inherit}
+img {display:block;width:100%;height:auto}
+p:has(img) {margin:4mm 0 1mm}
+p:has(>em:only-child) {margin:0 0 3mm;font:8pt/1.48 "Noto Sans CJK JP",sans-serif;color:#35554a}
+em {font-style:normal}
+a {color:inherit}
+.cover {background:#192e49;color:#fff;padding-top:42mm!important}
+.cover h1 {font-size:41pt;line-height:1.32;margin:10mm 0}
+.cover .rule {width:32mm;border-top:1.2mm solid #baae78;margin:10mm 0}
+.cover p {font-size:15pt}
+.cover .imprint {position:absolute;bottom:22mm;font:11pt "Noto Sans CJK JP",sans-serif}
+.toc a {text-decoration:none;display:grid;grid-template-columns:13mm 1fr 9mm;border-bottom:.2mm solid #b3c4ba;padding:3.5mm 0;font-size:11pt}
+.toc b,.toc small {color:#48685a}
+.toc small {text-align:right}
+
+main {display:flow-root} .toc a {line-height:1.5} .cover .imprint {line-height:1.7}
