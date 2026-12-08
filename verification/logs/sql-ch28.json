@@ -1,0 +1,162 @@
+{
+ "file": "sql/ch28.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "4月3日の伝票を誤ってもう一度取り込む",
+   "expect_error": false,
+   "sql": "INSERT INTO workspace.bookshop.orders_work\nSELECT * FROM workspace.bookshop.orders_work\nWHERE day = DATE'2026-04-03';\n",
+   "started_utc": "2026-12-08T05:52:03+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "num_affected_rows",
+       "num_inserted_rows"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "件数と合計を確かめる",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_work;\n",
+   "started_utc": "2026-12-08T05:52:10+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "8",
+       "16300"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "同じ注文番号が複数ある伝票を探す",
+   "expect_error": false,
+   "sql": "SELECT id, count(*) AS copies\nFROM workspace.bookshop.orders_work\nGROUP BY id\nHAVING count(*) > 1\nORDER BY id;\n",
+   "started_utc": "2026-12-08T05:52:17+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "copies"
+      ],
+      [
+       "105",
+       "2"
+      ],
+      [
+       "106",
+       "2"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "重複を取り除いて書き直す",
+   "expect_error": false,
+   "sql": "INSERT OVERWRITE workspace.bookshop.orders_work\nSELECT DISTINCT * FROM workspace.bookshop.orders_work;\n",
+   "started_utc": "2026-12-08T05:52:24+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "num_affected_rows",
+       "num_inserted_rows"
+      ],
+      [
+       "6",
+       "6"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "5": {
+   "step": "5",
+   "title": "取り除いた後の件数と合計",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_work;\n",
+   "started_utc": "2026-12-08T05:52:31+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "6",
+       "12100"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "6": {
+   "step": "6",
+   "title": "重複が残っていないことを確かめる",
+   "expect_error": false,
+   "sql": "SELECT id, count(*) AS copies\nFROM workspace.bookshop.orders_work\nGROUP BY id\nHAVING count(*) > 1;\n",
+   "started_utc": "2026-12-08T05:52:38+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "copies"
+      ]
+     ],
+     "row_count": "0",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:52:43+00:00"
+}

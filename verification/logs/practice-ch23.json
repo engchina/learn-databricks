@@ -1,0 +1,48 @@
+{
+ "file": "practice/ch23.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "冊数 0 への更新を試す",
+   "expect_error": true,
+   "sql": "UPDATE workspace.bookshop.orders_work\nSET qty = 0\nWHERE id = 102;\n",
+   "started_utc": "2026-12-08T05:45:40+00:00",
+   "pages": [
+    {
+     "error": "[DELTA_VIOLATE_CONSTRAINT_WITH_VALUES] CHECK constraint qty_positive (qty > 0) violated by row with values:\n - qty : 0.",
+     "nav": null,
+     "failed_banner": true
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "失敗した後の注文 102 を確かめる",
+   "expect_error": false,
+   "sql": "SELECT id, qty\nFROM workspace.bookshop.orders_work\nWHERE id = 102;\n",
+   "started_utc": "2026-12-08T05:45:48+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "qty"
+      ],
+      [
+       "102",
+       "2"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:45:53+00:00"
+}

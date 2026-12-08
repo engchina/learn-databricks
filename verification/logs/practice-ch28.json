@@ -1,0 +1,32 @@
+{
+ "file": "practice/ch28.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "行数と注文番号の種類の数を比べる",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS rows, count(DISTINCT id) AS distinct_ids\nFROM workspace.bookshop.orders_work;\n",
+   "started_utc": "2026-12-08T05:52:45+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "rows",
+       "distinct_ids"
+      ],
+      [
+       "6",
+       "6"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:52:50+00:00"
+}

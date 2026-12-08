@@ -1,0 +1,50 @@
+{
+ "file": "practice/ch27.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "最新の伝票だけを返すビューを作る",
+   "expect_error": false,
+   "sql": "CREATE OR REPLACE VIEW workspace.bookshop.orders_latest\nCOMMENT '原票と訂正票から、注文ごとに改訂番号の最も大きい伝票を選んだもの'\nAS\nWITH slips AS (\n  SELECT *, 1 AS rev\n  FROM read_files(\n    '/Volumes/workspace/bookshop/raw/orders.csv',\n    format => 'csv',\n    header => true,\n    schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT'\n  )\n  UNION ALL\n  SELECT *\n  FROM read_files(\n    '/Volumes/workspace/bookshop/raw/correction.csv',\n    format => 'csv',\n    header => true,\n    schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT, rev INT'\n  )\n)\nSELECT id, day, shop, book, qty, price, rev\nFROM slips\nQUALIFY row_number() OVER (PARTITION BY id ORDER BY rev DESC) = 1;\n",
+   "started_utc": "2026-12-08T05:50:23+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "ビューの件数と合計",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen, max(rev) AS max_rev\nFROM workspace.bookshop.orders_latest;\n",
+   "started_utc": "2026-12-08T05:50:29+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen",
+       "max_rev"
+      ],
+      [
+       "6",
+       "12100",
+       "2"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:50:35+00:00"
+}

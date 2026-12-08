@@ -1,0 +1,32 @@
+{
+ "file": "practice/ch21.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "訂正を反映した後の全店合計を見積もる",
+   "expect_error": false,
+   "sql": "SELECT\n  (SELECT sum(qty * price) FROM workspace.bookshop.orders) AS before_yen,\n  (SELECT sum(c.qty * c.price - o.qty * o.price)\n   FROM workspace.bookshop.orders AS o\n   JOIN read_files(\n     '/Volumes/workspace/bookshop/raw/correction.csv',\n     format => 'csv',\n     header => true,\n     schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT, rev INT'\n   ) AS c\n     ON o.id = c.id) AS diff_yen;\n",
+   "started_utc": "2026-12-08T05:43:50+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "before_yen",
+       "diff_yen"
+      ],
+      [
+       "11300",
+       "800"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:43:57+00:00"
+}

@@ -1,0 +1,242 @@
+{
+ "file": "sql/ch29.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "練習用の表を作り直す準備として、前回の表を削除する",
+   "expect_error": false,
+   "sql": "DROP TABLE IF EXISTS workspace.bookshop.orders_trial;\n",
+   "started_utc": "2026-12-08T05:54:52+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "訂正済みの表を複製して練習用の表を作る",
+   "expect_error": false,
+   "sql": "CREATE TABLE workspace.bookshop.orders_trial\nDEEP CLONE workspace.bookshop.orders_fixed;\n",
+   "started_utc": "2026-12-08T05:54:59+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "source_table_size",
+       "source_num_of_files",
+       "num_of_synced_transactions",
+       "num_removed_files",
+       "num_copied_files",
+       "removed_files_size",
+       "copied_files_size"
+      ],
+      [
+       "2936",
+       "1",
+       "null",
+       "0",
+       "1",
+       "0",
+       "2936"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "上野店の伝票を誤って削除する",
+   "expect_error": false,
+   "sql": "DELETE FROM workspace.bookshop.orders_trial\nWHERE shop = 'Ueno';\n",
+   "started_utc": "2026-12-08T05:55:08+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "num_affected_rows"
+      ],
+      [
+       "3"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "削除した後の件数と合計",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_trial;\n",
+   "started_utc": "2026-12-08T05:55:16+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "3",
+       "7800"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "5": {
+   "step": "5",
+   "title": "履歴で削除の前の版を探す",
+   "expect_error": false,
+   "sql": "DESCRIBE HISTORY workspace.bookshop.orders_trial;\n",
+   "started_utc": "2026-12-08T05:55:23+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "version",
+       "timestamp",
+       "userId",
+       "userName",
+       "operation",
+       "operationParameters",
+       "job",
+       "notebook",
+       "queryHistoryStatementId"
+      ],
+      [
+       "2",
+       "2026-12-08T05:55:10.865+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "OPTIMIZE",
+       "{\"clusterBy\":\"[]\",\"zOrderBy\":\"[]\",\"batchId\":\"0\",\"predicate\":\"[]\",\"auto\":\"true\"}",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2cb-ec79-1763-82b1-c21ccb995f7a"
+      ],
+      [
+       "1",
+       "2026-12-08T05:55:09.361+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "DELETE",
+       "{\"predicate\":\"[\\\"(shop#28482 = Ueno)\\\"]\"}",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2cb-ec79-1763-82b1-c21ccb995f7a"
+      ],
+      [
+       "0",
+       "2026-12-08T05:55:01.067+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "CLONE",
+       "{\"source\":\"workspace.bookshop.orders_fixed\",\"sourceVersion\":\"5\",\"isShallow\":\"false\"}",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2cb-e711-17be-9727-664827a18ddb"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "6": {
+   "step": "6",
+   "title": "版 0 に戻す",
+   "expect_error": false,
+   "sql": "RESTORE TABLE workspace.bookshop.orders_trial TO VERSION AS OF 0;\n",
+   "started_utc": "2026-12-08T05:55:30+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "table_size_after_restore",
+       "num_of_files_after_restore",
+       "num_removed_files",
+       "num_restored_files",
+       "removed_files_size",
+       "restored_files_size"
+      ],
+      [
+       "2936",
+       "1",
+       "1",
+       "1",
+       "2852",
+       "2936"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "7": {
+   "step": "7",
+   "title": "戻した後の店舗別と全店の売上",
+   "expect_error": false,
+   "sql": "SELECT coalesce(shop, '全店') AS shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_trial\nGROUP BY ROLLUP(shop)\nORDER BY shop = '全店', shop;\n",
+   "started_utc": "2026-12-08T05:55:40+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ],
+      [
+       "全店",
+       "6",
+       "12100"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:55:46+00:00"
+}

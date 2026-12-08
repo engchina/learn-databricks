@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 AB = os.environ.get('BOOK_AB', 'agent-browser')
 EDITOR_URL = os.environ.get('BOOK_EDITOR_URL')
 MASK = os.environ.get('BOOK_MASK')
+EXTRA_MASKS = json.loads(os.environ.get('BOOK_EXTRA_MASKS', '{}'))
 
 GRID_JS = r'''(()=>{
  const res={};
@@ -62,6 +63,8 @@ def ab(*args, timeout=180):
     out = r.stdout.strip()
     if MASK:  # 記録にアカウントのメールアドレスを残さない
         out = re.sub(MASK, '<メールアドレス>', out)
+    for pattern, label in EXTRA_MASKS.items():  # ユーザー ID やワークスペース ID も残さない
+        out = re.sub(pattern, label, out)
     return out
 
 
@@ -88,7 +91,9 @@ IDLE_JS = "!!document.querySelector('[data-testid=\"notebook-query-run-button-id
 WATCH_JS = ("(()=>{window.__bookRunSeen=false;clearInterval(window.__bookTimer);"
             "window.__bookTimer=setInterval(()=>{if(!document.querySelector('[data-testid=\"notebook-query-run-button-idle\"]'))"
             "window.__bookRunSeen=true},50);return 1})()")
-EDITOR_TEXT_JS = "(document.querySelector('.monaco-editor .view-lines')||{}).innerText||''"
+# 画面の行の DOM は表示順に並ぶとは限らないので、エディタのモデルから本文を読む
+EDITOR_TEXT_JS = ("(()=>{try{return monaco.editor.getEditors()[0].getModel().getValue()}"
+                  "catch(e){return (document.querySelector('.monaco-editor .view-lines')||{}).innerText||''}})()")
 
 
 def idle():
@@ -122,6 +127,12 @@ def run(sql, max_wait=900):
             if ev("!!document.querySelector('.monaco-editor .view-lines')") is True and idle():
                 break
         time.sleep(4)  # 保存済みのクエリー本文が読み込まれ終わるのを待つ
+        # 開き直したときは前回の結果が遅れて描かれるので、それが出そろうまで待つ
+        for _ in range(10):
+            if ev("document.querySelectorAll('%s').length>0" % SEL) is True:
+                break
+            time.sleep(1)
+        time.sleep(3)
     for attempt in range(4):
         set_sql(sql)
         time.sleep(1 + attempt * 2)
@@ -148,7 +159,9 @@ def run(sql, max_wait=900):
             idle_since = idle_since or time.time()
             # 結果欄の表示はボタンより遅れることがあるため、中身が変わるまで待つ。
             # 前回とまったく同じ結果のときは、8 秒待ってから読み取る
-            if ev(FRESH_JS) is True or (seen and time.time() - idle_since > 8):
+            # 実行中の表示を一度も見ていないうちは、結果欄が変わっていても読まない
+            # （DDL の直後などに、前の結果が描き直されて新しく見えることがあるため）
+            if seen and (ev(FRESH_JS) is True or time.time() - idle_since > 8):
                 break
             if not seen and time.time() - clicked > 10:
                 if retries >= 2:
@@ -165,6 +178,14 @@ def run(sql, max_wait=900):
             raise TimeoutError('クエリーが終わりません')
     time.sleep(1.5)
     first = ev(GRID_JS)
+    # 描画の途中や、一瞬だけ前の結果が見えている状態を読まないよう、
+    # 2 秒あけて同じ内容が 2 回続けて読めるまで待つ
+    for _ in range(5):
+        time.sleep(2)
+        again = ev(GRID_JS)
+        if again == first:
+            break
+        first = again
     m = re.search(r'(\d+)ページ中(\d+)ページ', first.get('nav') or '')
     if not m:
         return started, [first]

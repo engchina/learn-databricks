@@ -1,0 +1,188 @@
+{
+ "file": "sql/ch23.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "orders を丸ごと複製して作業用のテーブルを作る",
+   "expect_error": false,
+   "sql": "CREATE OR REPLACE TABLE workspace.bookshop.orders_work\nDEEP CLONE workspace.bookshop.orders;\n",
+   "started_utc": "2026-12-08T05:44:47+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "source_table_size",
+       "source_num_of_files",
+       "num_of_synced_transactions",
+       "num_removed_files",
+       "num_copied_files",
+       "removed_files_size",
+       "copied_files_size"
+      ],
+      [
+       "2044",
+       "1",
+       "null",
+       "0",
+       "1",
+       "0",
+       "2044"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "作業用のテーブルの件数と合計を確かめる",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_work;\n",
+   "started_utc": "2026-12-08T05:45:00+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "6",
+       "11300"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "注文 102 の冊数を 2 に直す",
+   "expect_error": false,
+   "sql": "UPDATE workspace.bookshop.orders_work\nSET qty = 2\nWHERE id = 102;\n",
+   "started_utc": "2026-12-08T05:45:07+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "num_affected_rows"
+      ],
+      [
+       "1"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "直した行を確かめる",
+   "expect_error": false,
+   "sql": "SELECT id, shop, qty, price, qty * price AS amount\nFROM workspace.bookshop.orders_work\nWHERE id = 102;\n",
+   "started_utc": "2026-12-08T05:45:19+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "shop",
+       "qty",
+       "price",
+       "amount"
+      ],
+      [
+       "102",
+       "Ueno",
+       "2",
+       "800",
+       "1600"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "5": {
+   "step": "5",
+   "title": "店舗別と全店の売上を確かめる",
+   "expect_error": false,
+   "sql": "SELECT coalesce(shop, '全店') AS shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_work\nGROUP BY ROLLUP(shop)\nORDER BY shop = '全店', shop;\n",
+   "started_utc": "2026-12-08T05:45:26+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ],
+      [
+       "全店",
+       "6",
+       "12100"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "6": {
+   "step": "6",
+   "title": "元の orders が変わっていないことを確かめる",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders;\n",
+   "started_utc": "2026-12-08T05:45:33+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "6",
+       "11300"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:45:38+00:00"
+}

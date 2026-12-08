@@ -1,0 +1,46 @@
+{
+ "file": "practice/ch22.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "最新の 1 件だけを表示する",
+   "expect_error": false,
+   "sql": "DESCRIBE HISTORY workspace.bookshop.orders LIMIT 1;\n",
+   "started_utc": "2026-12-08T05:44:13+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "version",
+       "timestamp",
+       "userId",
+       "userName",
+       "operation",
+       "operationParameters",
+       "job",
+       "notebook",
+       "queryHistoryStatementId"
+      ],
+      [
+       "5",
+       "2026-12-08T05:14:14.569+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "ADD CONSTRAINT",
+       "{\"name\":\"price_positive\",\"expr\":\"price > 0\"}",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2c6-358e-1f56-bb23-629bcae63e81"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:44:19+00:00"
+}

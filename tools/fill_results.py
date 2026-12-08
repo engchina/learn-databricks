@@ -9,6 +9,7 @@
 二つの印の間を、sql/ch06.sql の手順 2 を実行したときに画面へ表示された結果で
 置き換えます。複数の結果ページがある手順では、最後のページを使います。
 特定のページを使うときは `<!-- result sql-ch06 2 page=1 -->` と書きます。
+列を絞るときは `cols=version,operation` のように列名をカンマで並べます。
 手で数字を書き写さないための仕組みです。
 
     python tools/fill_results.py            # course/ 以下をすべて更新
@@ -47,9 +48,20 @@ def render(page):
     return '```text\n' + (page.get('text') or '').strip() + '\n```'
 
 
+def pick(page, cols):
+    # 列の多い結果（DESCRIBE HISTORY など）から、本文で説明する列だけを残す
+    if not page.get('rows'):
+        return page
+    head = page['rows'][0]
+    idx = [head.index(c) for c in cols.split(',')]
+    return dict(page, rows=[[r[i] for i in idx] for r in page['rows']])
+
+
 def block(log, step, opts):
     data = json.loads((ROOT / 'verification/logs' / f'{log}.json').read_text())
     pages = data['steps'][step]['pages']
+    if 'cols' in opts:
+        pages = [pick(p, opts['cols']) for p in pages]
     if 'page' in opts:
         return render(pages[int(opts['page']) - 1])
     if opts.get('all') == '1':

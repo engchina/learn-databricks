@@ -1,0 +1,139 @@
+{
+ "file": "sql/ch21.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "ボリュームに訂正票が届いたことを確かめる",
+   "expect_error": false,
+   "sql": "LIST '/Volumes/workspace/bookshop/raw/';\n",
+   "started_utc": "2026-12-08T05:43:14+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "path",
+       "name",
+       "size",
+       "modification_time"
+      ],
+      [
+       "/Volumes/workspace/bookshop/raw/correction.csv",
+       "correction.csv",
+       "61",
+       "1796707892000"
+      ],
+      [
+       "/Volumes/workspace/bookshop/raw/orders.csv",
+       "orders.csv",
+       "202",
+       "1796705858000"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "訂正票を文字列のまま読む",
+   "expect_error": false,
+   "sql": "SELECT value\nFROM read_files('/Volumes/workspace/bookshop/raw/correction.csv', format => 'text');\n",
+   "started_utc": "2026-12-08T05:43:22+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "value"
+      ],
+      [
+       "id,day,shop,book,qty,price,rev"
+      ],
+      [
+       "102,2026-04-01,Ueno,B,2,800,2"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "訂正票を型を決めて読む",
+   "expect_error": false,
+   "sql": "SELECT *\nFROM read_files(\n  '/Volumes/workspace/bookshop/raw/correction.csv',\n  format => 'csv',\n  header => true,\n  schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT, rev INT'\n);\n",
+   "started_utc": "2026-12-08T05:43:35+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price",
+       "rev"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "2",
+       "800",
+       "2"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "訂正前の注文と並べて比べる",
+   "expect_error": false,
+   "sql": "SELECT o.id, o.shop, o.qty AS qty_before, c.qty AS qty_after,\n       o.qty * o.price AS amount_before, c.qty * c.price AS amount_after\nFROM workspace.bookshop.orders AS o\nJOIN read_files(\n  '/Volumes/workspace/bookshop/raw/correction.csv',\n  format => 'csv',\n  header => true,\n  schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT, rev INT'\n) AS c\n  ON o.id = c.id;\n",
+   "started_utc": "2026-12-08T05:43:42+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "shop",
+       "qty_before",
+       "qty_after",
+       "amount_before",
+       "amount_after"
+      ],
+      [
+       "102",
+       "Ueno",
+       "1",
+       "2",
+       "800",
+       "1600"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:43:49+00:00"
+}

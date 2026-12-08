@@ -1,0 +1,110 @@
+{
+ "file": "sql/ch25.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "訂正を反映する表を orders から複製して作る",
+   "expect_error": false,
+   "sql": "CREATE OR REPLACE TABLE workspace.bookshop.orders_fixed\nDEEP CLONE workspace.bookshop.orders;\n",
+   "started_utc": "2026-12-08T05:50:52+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "source_table_size",
+       "source_num_of_files",
+       "num_of_synced_transactions",
+       "num_removed_files",
+       "num_copied_files",
+       "removed_files_size",
+       "copied_files_size"
+      ],
+      [
+       "2044",
+       "1",
+       "null",
+       "0",
+       "1",
+       "0",
+       "2044"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "訂正票を MERGE で反映する",
+   "expect_error": false,
+   "sql": "MERGE INTO workspace.bookshop.orders_fixed AS t\nUSING (\n  SELECT *\n  FROM read_files(\n    '/Volumes/workspace/bookshop/raw/correction.csv',\n    format => 'csv',\n    header => true,\n    schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT, rev INT'\n  )\n) AS s\nON t.id = s.id\nWHEN MATCHED THEN UPDATE SET\n  t.day = s.day, t.shop = s.shop, t.book = s.book,\n  t.qty = s.qty, t.price = s.price\nWHEN NOT MATCHED THEN INSERT (id, day, shop, book, qty, price)\n  VALUES (s.id, s.day, s.shop, s.book, s.qty, s.price);\n",
+   "started_utc": "2026-12-08T05:51:03+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "num_affected_rows",
+       "num_updated_rows",
+       "num_deleted_rows",
+       "num_inserted_rows"
+      ],
+      [
+       "1",
+       "1",
+       "0",
+       "0"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "訂正後の店舗別と全店の売上",
+   "expect_error": false,
+   "sql": "SELECT coalesce(shop, '全店') AS shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nGROUP BY ROLLUP(shop)\nORDER BY shop = '全店', shop;\n",
+   "started_utc": "2026-12-08T05:51:12+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ],
+      [
+       "全店",
+       "6",
+       "12100"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:51:17+00:00"
+}

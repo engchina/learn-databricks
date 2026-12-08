@@ -1,0 +1,154 @@
+{
+ "file": "sql/ch24.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "作業用のテーブルの履歴を表示する",
+   "expect_error": false,
+   "sql": "DESCRIBE HISTORY workspace.bookshop.orders_work;\n",
+   "started_utc": "2026-12-08T05:45:55+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "version",
+       "timestamp",
+       "userId",
+       "userName",
+       "operation",
+       "operationParameters",
+       "job",
+       "notebook",
+       "queryHistoryStatementId"
+      ],
+      [
+       "2",
+       "2026-12-08T05:45:14.104+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "OPTIMIZE",
+       "{\"clusterBy\":\"[]\",\"zOrderBy\":\"[]\",\"batchId\":\"0\",\"predicate\":\"[]\",\"auto\":\"true\"}",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2ca-8694-1665-a5c5-4835cf40405c"
+      ],
+      [
+       "1",
+       "2026-12-08T05:45:12.442+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "UPDATE",
+       "{\"predicate\":\"[\\\"(id#14746 = 102)\\\"]\"}",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2ca-8694-1665-a5c5-4835cf40405c"
+      ],
+      [
+       "0",
+       "2026-12-08T05:44:51.186+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "CLONE",
+       "{\"source\":\"workspace.bookshop.orders\",\"sourceVersion\":\"5\",\"isShallow\":\"false\"}",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2ca-7a98-19a2-988b-5b6426a17e36"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "版 0 の注文 102 を読む",
+   "expect_error": false,
+   "sql": "SELECT id, qty\nFROM workspace.bookshop.orders_work VERSION AS OF 0\nWHERE id = 102;\n",
+   "started_utc": "2026-12-08T05:46:02+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "qty"
+      ],
+      [
+       "102",
+       "1"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "訂正前と訂正後の合計を並べる",
+   "expect_error": false,
+   "sql": "SELECT\n  (SELECT sum(qty * price) FROM workspace.bookshop.orders_work VERSION AS OF 0) AS yen_v0,\n  (SELECT sum(qty * price) FROM workspace.bookshop.orders_work) AS yen_now;\n",
+   "started_utc": "2026-12-08T05:48:18+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "yen_v0",
+       "yen_now"
+      ],
+      [
+       "11300",
+       "12100"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "版 0 から変わった行だけを取り出す",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop.orders_work\nEXCEPT\nSELECT * FROM workspace.bookshop.orders_work VERSION AS OF 0;\n",
+   "started_utc": "2026-12-08T05:48:25+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "2",
+       "800"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:48:31+00:00"
+}

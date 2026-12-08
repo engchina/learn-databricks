@@ -1,0 +1,103 @@
+{
+ "file": "sql/ch30.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "原票と訂正票から作った最新の伝票で日報を作る",
+   "expect_error": false,
+   "sql": "SELECT coalesce(shop, '全店') AS shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_latest\nGROUP BY ROLLUP(shop)\nORDER BY shop = '全店', shop;\n",
+   "started_utc": "2026-12-08T05:54:01+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ],
+      [
+       "全店",
+       "6",
+       "12100"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "MERGE で直した表と、行の単位で食い違いを探す",
+   "expect_error": false,
+   "sql": "SELECT 'orders_latest だけにある' AS side, *\nFROM (\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop.orders_latest\n  EXCEPT\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop.orders_fixed\n)\nUNION ALL\nSELECT 'orders_fixed だけにある' AS side, *\nFROM (\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop.orders_fixed\n  EXCEPT\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop.orders_latest\n);\n",
+   "started_utc": "2026-12-08T05:54:08+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "side",
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price"
+      ]
+     ],
+     "row_count": "0",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "件数と合計を一行で突き合わせる",
+   "expect_error": false,
+   "sql": "SELECT\n  (SELECT count(*) FROM workspace.bookshop.orders_latest) AS latest_orders,\n  (SELECT count(*) FROM workspace.bookshop.orders_fixed) AS fixed_orders,\n  (SELECT sum(qty * price) FROM workspace.bookshop.orders_latest) AS latest_yen,\n  (SELECT sum(qty * price) FROM workspace.bookshop.orders_fixed) AS fixed_yen,\n  (SELECT sum(qty * price) FROM workspace.bookshop.orders_latest) = 12100\n    AND (SELECT sum(qty * price) FROM workspace.bookshop.orders_fixed) = 12100\n    AND (SELECT count(*) FROM workspace.bookshop.orders_fixed) = 6 AS closed;\n",
+   "started_utc": "2026-12-08T05:54:16+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "latest_orders",
+       "fixed_orders",
+       "latest_yen",
+       "fixed_yen",
+       "closed"
+      ],
+      [
+       "6",
+       "6",
+       "12100",
+       "12100",
+       "true"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:54:23+00:00"
+}

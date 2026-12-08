@@ -1,0 +1,42 @@
+{
+ "file": "practice/ch30.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "店舗ごとに二つの表の小計を突き合わせる",
+   "expect_error": false,
+   "sql": "WITH a AS (\n  SELECT shop, sum(qty * price) AS latest_yen\n  FROM workspace.bookshop.orders_latest\n  GROUP BY shop\n),\nb AS (\n  SELECT shop, sum(qty * price) AS fixed_yen\n  FROM workspace.bookshop.orders_fixed\n  GROUP BY shop\n)\nSELECT a.shop, a.latest_yen, b.fixed_yen, a.latest_yen = b.fixed_yen AS matched\nFROM a\nJOIN b ON a.shop = b.shop\nORDER BY a.shop;\n",
+   "started_utc": "2026-12-08T05:54:24+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "latest_yen",
+       "fixed_yen",
+       "matched"
+      ],
+      [
+       "Kanda",
+       "7800",
+       "7800",
+       "true"
+      ],
+      [
+       "Ueno",
+       "4300",
+       "4300",
+       "true"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:54:30+00:00"
+}

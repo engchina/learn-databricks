@@ -1,0 +1,76 @@
+{
+ "file": "practice/ch25.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "orders と orders_fixed で値が違う行",
+   "expect_error": false,
+   "sql": "SELECT o.id, o.qty AS qty_orders, f.qty AS qty_fixed\nFROM workspace.bookshop.orders AS o\nFULL OUTER JOIN workspace.bookshop.orders_fixed AS f\n  ON o.id = f.id\nWHERE o.id IS NULL OR f.id IS NULL\n   OR o.qty <> f.qty OR o.price <> f.price;\n",
+   "started_utc": "2026-12-08T05:51:19+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "qty_orders",
+       "qty_fixed"
+      ],
+      [
+       "102",
+       "1",
+       "2"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "USING に read_files を直接書いた場合",
+   "expect_error": true,
+   "sql": "MERGE INTO workspace.bookshop.orders_fixed AS t\nUSING read_files(\n  '/Volumes/workspace/bookshop/raw/correction.csv',\n  format => 'csv',\n  header => true,\n  schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT, rev INT'\n) AS s\nON t.id = s.id\nWHEN MATCHED AND (t.qty <> s.qty) THEN UPDATE SET t.qty = s.qty;\n",
+   "started_utc": "2026-12-08T06:00:05+00:00",
+   "pages": [
+    {
+     "error": "[PARSE_SYNTAX_ERROR] Syntax error at or near '('. SQLSTATE: 42601 line 2, pos 16\n\n== SQL ==\nMERGE INTO workspace.bookshop.orders_fixed AS t\nUSING read_files(\n----------------^^^\n  '/Volumes/workspace/bookshop/raw/correction.csv',\n  format => 'csv',\n  header => true,\n  schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT, rev INT'\n) AS s\nON t.id = s.id\nWHEN MATCHED AND (t.qty <> s.qty) THEN UPDATE SET t.qty = s.qty",
+     "nav": null,
+     "failed_banner": true
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "失敗した後の件数と合計",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed;\n",
+   "started_utc": "2026-12-08T06:00:11+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "6",
+       "12100"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:00:17+00:00"
+}

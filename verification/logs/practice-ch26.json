@@ -1,0 +1,44 @@
+{
+ "file": "practice/ch26.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "三度の MERGE の後の店舗別と全店の売上",
+   "expect_error": false,
+   "sql": "SELECT coalesce(shop, '全店') AS shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nGROUP BY ROLLUP(shop)\nORDER BY shop = '全店', shop;\n",
+   "started_utc": "2026-12-08T05:51:56+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ],
+      [
+       "全店",
+       "6",
+       "12100"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:52:01+00:00"
+}

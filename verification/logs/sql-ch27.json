@@ -1,0 +1,160 @@
+{
+ "file": "sql/ch27.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "原票と訂正票をすべて縦に並べる",
+   "expect_error": false,
+   "sql": "WITH slips AS (\n  SELECT *, 1 AS rev\n  FROM read_files(\n    '/Volumes/workspace/bookshop/raw/orders.csv',\n    format => 'csv',\n    header => true,\n    schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT'\n  )\n  UNION ALL\n  SELECT *\n  FROM read_files(\n    '/Volumes/workspace/bookshop/raw/correction.csv',\n    format => 'csv',\n    header => true,\n    schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT, rev INT'\n  )\n)\nSELECT id, shop, qty, price, rev\nFROM slips\nORDER BY id, rev;\n",
+   "started_utc": "2026-12-08T05:50:01+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "shop",
+       "qty",
+       "price",
+       "rev"
+      ],
+      [
+       "101",
+       "Kanda",
+       "2",
+       "1200",
+       "1"
+      ],
+      [
+       "102",
+       "Ueno",
+       "1",
+       "800",
+       "1"
+      ],
+      [
+       "102",
+       "Ueno",
+       "2",
+       "800",
+       "2"
+      ],
+      [
+       "103",
+       "Kanda",
+       "3",
+       "800",
+       "1"
+      ],
+      [
+       "104",
+       "Ueno",
+       "1",
+       "1500",
+       "1"
+      ],
+      [
+       "105",
+       "Kanda",
+       "2",
+       "1500",
+       "1"
+      ],
+      [
+       "106",
+       "Ueno",
+       "1",
+       "1200",
+       "1"
+      ]
+     ],
+     "row_count": "7",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "注文ごとに改訂番号の大きい順で番号を振る",
+   "expect_error": false,
+   "sql": "WITH slips AS (\n  SELECT *, 1 AS rev\n  FROM read_files(\n    '/Volumes/workspace/bookshop/raw/orders.csv',\n    format => 'csv',\n    header => true,\n    schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT'\n  )\n  UNION ALL\n  SELECT *\n  FROM read_files(\n    '/Volumes/workspace/bookshop/raw/correction.csv',\n    format => 'csv',\n    header => true,\n    schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT, rev INT'\n  )\n)\nSELECT id, qty, rev,\n       row_number() OVER (PARTITION BY id ORDER BY rev DESC) AS rn\nFROM slips\nWHERE id IN (101, 102)\nORDER BY id, rn;\n",
+   "started_utc": "2026-12-08T05:50:08+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "qty",
+       "rev",
+       "rn"
+      ],
+      [
+       "101",
+       "2",
+       "1",
+       "1"
+      ],
+      [
+       "102",
+       "2",
+       "2",
+       "1"
+      ],
+      [
+       "102",
+       "1",
+       "1",
+       "2"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "番号 1 の行だけを残して集計する",
+   "expect_error": false,
+   "sql": "WITH slips AS (\n  SELECT *, 1 AS rev\n  FROM read_files(\n    '/Volumes/workspace/bookshop/raw/orders.csv',\n    format => 'csv',\n    header => true,\n    schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT'\n  )\n  UNION ALL\n  SELECT *\n  FROM read_files(\n    '/Volumes/workspace/bookshop/raw/correction.csv',\n    format => 'csv',\n    header => true,\n    schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT, rev INT'\n  )\n),\nlatest AS (\n  SELECT *\n  FROM slips\n  QUALIFY row_number() OVER (PARTITION BY id ORDER BY rev DESC) = 1\n)\nSELECT coalesce(shop, '全店') AS shop, count(*) AS orders, sum(qty * price) AS yen\nFROM latest\nGROUP BY ROLLUP(shop)\nORDER BY shop = '全店', shop;\n",
+   "started_utc": "2026-12-08T05:50:15+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ],
+      [
+       "全店",
+       "6",
+       "12100"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:50:21+00:00"
+}

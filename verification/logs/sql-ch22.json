@@ -1,0 +1,152 @@
+{
+ "file": "sql/ch22.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "orders テーブルの履歴を表示する",
+   "expect_error": false,
+   "sql": "DESCRIBE HISTORY workspace.bookshop.orders;\n",
+   "started_utc": "2026-12-08T05:43:58+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "version",
+       "timestamp",
+       "userId",
+       "userName",
+       "operation",
+       "operationParameters",
+       "job",
+       "notebook",
+       "queryHistoryStatementId"
+      ],
+      [
+       "5",
+       "2026-12-08T05:14:14.569+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "ADD CONSTRAINT",
+       "{\"name\":\"price_positive\",\"expr\":\"price > 0\"}",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2c6-358e-1f56-bb23-629bcae63e81"
+      ],
+      [
+       "4",
+       "2026-12-08T05:13:59.453+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "CHANGE COLUMN",
+       "{\"column\":\"{\\\"name\\\":\\\"id\\\",\\\"type\\\":\\\"integer\\\",\\\"nullable\\\":false,\\\"metadata\\\":{}}\"}",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2c6-2c8a-1e95-a340-e66317c2d025"
+      ],
+      [
+       "3",
+       "2026-12-08T05:13:31.356+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "ADD CONSTRAINT",
+       "{\"name\":\"qty_positive\",\"expr\":\"qty > 0\"}",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2c6-1b82-118d-b7ab-ad835068bca3"
+      ],
+      [
+       "2",
+       "2026-12-08T05:05:09.910+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "CREATE OR REPLACE TABLE AS SELECT",
+       "{\"partitionBy\":\"[]\",\"clusterBy\":\"[]\",\"description\":\"原票 orders.csv を型を決めて読み込んだ注文\",\"isManaged\":\"true\",\"properties\":\"{\\\"delta.parquet.compression.codec\\\":\\\"zstd\\\",\\\"delta.parquet.format.version.afe.internal\\\":\\\"2.12.0\\\",\\\"delta.enableDeletionVectors\\...",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2c4-f05e-1ee4-99d7-437bb8572ec8"
+      ],
+      [
+       "1",
+       "2026-12-08T05:03:51.707+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "CREATE OR REPLACE TABLE AS SELECT",
+       "{\"partitionBy\":\"[]\",\"clusterBy\":\"[]\",\"description\":\"原票 orders.csv を型を決めて読み込んだ注文\",\"isManaged\":\"true\",\"properties\":\"{\\\"delta.parquet.compression.codec\\\":\\\"zstd\\\",\\\"delta.parquet.format.version.afe.internal\\\":\\\"2.12.0\\\",\\\"delta.enableDeletionVectors\\...",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2c4-c1ab-12e7-a45c-f65d9ed91c97"
+      ],
+      [
+       "0",
+       "2026-12-08T05:03:09.893+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "CREATE OR REPLACE TABLE AS SELECT",
+       "{\"partitionBy\":\"[]\",\"clusterBy\":\"[]\",\"description\":\"原票 orders.csv を型を決めて読み込んだ注文\",\"isManaged\":\"true\",\"properties\":\"{\\\"delta.parquet.compression.codec\\\":\\\"zstd\\\",\\\"delta.parquet.format.version.afe.internal\\\":\\\"2.12.0\\\",\\\"delta.enableDeletionVectors\\...",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2c4-a74b-1b10-bb27-913aa3ba2f4c"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "書籍マスターの履歴を表示する",
+   "expect_error": false,
+   "sql": "DESCRIBE HISTORY workspace.bookshop.books;\n",
+   "started_utc": "2026-12-08T05:44:06+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "version",
+       "timestamp",
+       "userId",
+       "userName",
+       "operation",
+       "operationParameters",
+       "job",
+       "notebook",
+       "queryHistoryStatementId"
+      ],
+      [
+       "1",
+       "2026-12-08T05:11:22.952+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "WRITE",
+       "{\"partitionBy\":\"[]\",\"clusterBy\":\"[]\",\"statsOnLoad\":\"true\",\"mode\":\"Append\",\"clusteringOnWriteStatus\":null}",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2c5-cef3-1ca4-bdc8-953940c60957"
+      ],
+      [
+       "0",
+       "2026-12-08T05:11:16.854+00:00",
+       "<ユーザーID>",
+       "<メールアドレス>",
+       "CREATE OR REPLACE TABLE",
+       "{\"partitionBy\":\"[]\",\"clusterBy\":\"[]\",\"description\":\"書籍マスター\",\"isManaged\":\"true\",\"properties\":\"{\\\"delta.parquet.compression.codec\\\":\\\"zstd\\\",\\\"delta.parquet.format.version.afe.internal\\\":\\\"2.12.0\\\",\\\"delta.enableDeletionVectors\\\":\\\"true\\\",\\\"delta.ch...",
+       "{\"jobId\":\"\",\"jobName\":null,\"jobRunId\":\"\",\"runId\":\"\",\"jobOwnerId\":null,\"triggerType\":null,\"workspaceId\":\"<ワークスペースID>\"}",
+       "null",
+       "01f1f2c5-cb35-1cf2-949b-63c947c06833"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:44:12+00:00"
+}
