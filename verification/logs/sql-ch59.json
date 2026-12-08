@@ -1,0 +1,120 @@
+{
+ "file": "sql/ch59.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "上野店の店長が数え直し、閉店報告を 4,300 円に訂正する",
+   "expect_error": false,
+   "sql": "UPDATE workspace.bookshop_flow.closing SET yen = 4300 WHERE shop = 'Ueno';\n",
+   "started_utc": "2026-12-08T08:21:52+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "num_affected_rows"
+      ],
+      [
+       "1"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "訂正した閉店報告を読む",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.closing ORDER BY shop;\n",
+   "started_utc": "2026-12-08T08:22:01+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "4300"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "closing の履歴で、いつ何を変えたかを確かめる",
+   "expect_error": false,
+   "sql": "SELECT version, timestamp, operation, operationMetrics['numUpdatedRows'] AS updated_rows\nFROM (DESCRIBE HISTORY workspace.bookshop_flow.closing)\nORDER BY version;\n",
+   "started_utc": "2026-12-08T08:22:25+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "version",
+       "timestamp",
+       "operation",
+       "updated_rows"
+      ],
+      [
+       "0",
+       "2026-12-08T08:06:12.723+00:00",
+       "CREATE OR REPLACE TABLE",
+       "null"
+      ],
+      [
+       "1",
+       "2026-12-08T08:06:15.477+00:00",
+       "WRITE",
+       "null"
+      ],
+      [
+       "2",
+       "2026-12-08T08:14:33.522+00:00",
+       "UPDATE",
+       "1"
+      ],
+      [
+       "3",
+       "2026-12-08T08:14:35.547+00:00",
+       "OPTIMIZE",
+       "null"
+      ],
+      [
+       "4",
+       "2026-12-08T08:21:54.637+00:00",
+       "UPDATE",
+       "1"
+      ],
+      [
+       "5",
+       "2026-12-08T08:21:55.612+00:00",
+       "OPTIMIZE",
+       "null"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:22:32+00:00"
+}
