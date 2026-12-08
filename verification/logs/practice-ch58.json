@@ -1,0 +1,82 @@
+{
+ "file": "practice/ch58.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "上野店の帳簿（orders_current）の明細と合計",
+   "expect_error": false,
+   "sql": "SELECT id, day, book, qty, price, qty * price AS yen\nFROM workspace.bookshop_flow.orders_current\nWHERE shop = 'Ueno'\nORDER BY id;\n",
+   "started_utc": "2026-12-08T08:17:36+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "book",
+       "qty",
+       "price",
+       "yen"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "B",
+       "2",
+       "800",
+       "1600"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "C",
+       "1",
+       "1500",
+       "1500"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "A",
+       "1",
+       "1200",
+       "1200"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "上野店の帳簿の合計",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_current\nWHERE shop = 'Ueno';\n",
+   "started_utc": "2026-12-08T08:17:44+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "3",
+       "4300"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:17:50+00:00"
+}

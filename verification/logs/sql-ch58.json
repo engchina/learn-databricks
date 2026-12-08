@@ -1,0 +1,128 @@
+{
+ "file": "sql/ch58.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "上野店の店長から、4,500 円という閉店報告が届いた",
+   "expect_error": false,
+   "sql": "UPDATE workspace.bookshop_flow.closing SET yen = 4500 WHERE shop = 'Ueno';\n",
+   "started_utc": "2026-12-08T08:14:30+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "num_affected_rows"
+      ],
+      [
+       "1"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "閉店報告を読む",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.closing ORDER BY shop;\n",
+   "started_utc": "2026-12-08T08:14:39+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "4500"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "上野店の原票を、届いたままの orders_raw から版ごとに並べる",
+   "expect_error": false,
+   "sql": "SELECT id, day, book, qty, price, qty * price AS yen, rev, source_file\nFROM workspace.bookshop_flow.orders_raw\nWHERE shop = 'Ueno'\nORDER BY id, rev;\n",
+   "started_utc": "2026-12-08T08:17:25+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "book",
+       "qty",
+       "price",
+       "yen",
+       "rev",
+       "source_file"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "B",
+       "1",
+       "800",
+       "800",
+       "1",
+       "orders_2026-04-01.csv"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "B",
+       "2",
+       "800",
+       "1600",
+       "2",
+       "orders_2026-04-01_rev2.csv"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "C",
+       "1",
+       "1500",
+       "1500",
+       "1",
+       "orders_2026-04-02.csv"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "A",
+       "1",
+       "1200",
+       "1200",
+       "1",
+       "orders_2026-04-03.csv"
+      ]
+     ],
+     "row_count": "4",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:17:32+00:00"
+}
