@@ -1,0 +1,215 @@
+{
+ "file": "notebooks/ch47.txt",
+ "steps": {
+  "4": {
+   "step": "4",
+   "title": "テーブルを DataFrame として読む",
+   "expect_error": false,
+   "sql": "df = spark.table(\"workspace.bookshop.orders_fixed\")\ndisplay(df.orderBy(\"id\"))\n",
+   "started_utc": "2026-12-08T07:06:53+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "2",
+       "1200"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "2",
+       "800"
+      ],
+      [
+       "103",
+       "2026-04-02",
+       "Kanda",
+       "B",
+       "3",
+       "800"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "Ueno",
+       "C",
+       "1",
+       "1500"
+      ],
+      [
+       "105",
+       "2026-04-03",
+       "Kanda",
+       "C",
+       "2",
+       "1500"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "Ueno",
+       "A",
+       "1",
+       "1200"
+      ]
+     ],
+     "row_count": "6",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "5": {
+   "step": "5",
+   "title": "店舗ごとに集計する",
+   "expect_error": false,
+   "sql": "from pyspark.sql import functions as F\n\nby_shop = (\n    df.groupBy(\"shop\")\n      .agg(F.count(\"*\").alias(\"orders\"),\n           F.sum(F.col(\"qty\") * F.col(\"price\")).alias(\"yen\"))\n      .orderBy(\"shop\")\n)\ndisplay(by_shop)\n",
+   "started_utc": "2026-12-08T07:06:58+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ]
+     ],
+     "row_count": "2",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "6": {
+   "step": "6",
+   "title": "小計を足して全店の合計を確かめる",
+   "expect_error": false,
+   "sql": "total = by_shop.agg(F.sum(\"yen\").alias(\"yen\")).first()[\"yen\"]\nprint(\"全店の合計:\", total)\nprint(\"12,100 円と一致:\", total == 12100)\n",
+   "started_utc": "2026-12-08T07:07:04+00:00",
+   "pages": [
+    {
+     "text": "全店の合計: 12100\n12,100 円と一致: True\n",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "7": {
+   "step": "7",
+   "title": "SQL のセルで件数と合計を求める",
+   "expect_error": false,
+   "sql": "%sql\nSELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed;\n",
+   "started_utc": "2026-12-08T07:07:10+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "6",
+       "12100"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "8": {
+   "step": "8",
+   "title": "SQL の結果を Python で受け取る",
+   "expect_error": false,
+   "sql": "row = _sqldf.first()\nprint(\"件数:\", row[\"orders\"], \"合計:\", row[\"yen\"])\n",
+   "started_utc": "2026-12-08T07:07:15+00:00",
+   "pages": [
+    {
+     "text": "件数: 6 合計: 12100\n",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "9": {
+   "step": "9",
+   "title": "（章末の練習）書名ごとの冊数を求める",
+   "expect_error": false,
+   "sql": "by_book = (\n    df.groupBy(\"book\")\n      .agg(F.sum(\"qty\").alias(\"books\"))\n      .orderBy(\"book\")\n)\ndisplay(by_book)\n",
+   "started_utc": "2026-12-08T07:07:46+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "book",
+       "books"
+      ],
+      [
+       "A",
+       "3"
+      ],
+      [
+       "B",
+       "5"
+      ],
+      [
+       "C",
+       "3"
+      ]
+     ],
+     "row_count": "3",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "10": {
+   "step": "10",
+   "title": "（よくある間違い）列名を書き誤る",
+   "expect_error": true,
+   "sql": "display(df.groupBy(\"shop\").agg(F.sum(F.col(\"qyt\") * F.col(\"price\")).alias(\"yen\")))\n",
+   "started_utc": "2026-12-08T07:08:40+00:00",
+   "pages": [
+    {
+     "error": "[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `qyt` cannot be resolved. Did you mean one of the following? [`qty`, `day`, `id`, `book`, `shop`]. SQLSTATE: 42703\n== DataFrame ==\n\"col\" was called from , line 1 in cell [20]\n",
+     "text": "[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `qyt` cannot be resolved. Did you mean one of the following? [`qty`, `day`, `id`, `book`, `shop`]. SQLSTATE: 42703\n== DataFrame ==\n\"col\" was called from , line 1 in cell [20]\n",
+     "state": "idle"
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T07:08:47+00:00"
+}

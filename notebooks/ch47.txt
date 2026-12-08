@@ -1,0 +1,33 @@
+# @cell 4 テーブルを DataFrame として読む
+df = spark.table("workspace.bookshop.orders_fixed")
+display(df.orderBy("id"))
+# @cell 5 店舗ごとに集計する
+from pyspark.sql import functions as F
+
+by_shop = (
+    df.groupBy("shop")
+      .agg(F.count("*").alias("orders"),
+           F.sum(F.col("qty") * F.col("price")).alias("yen"))
+      .orderBy("shop")
+)
+display(by_shop)
+# @cell 6 小計を足して全店の合計を確かめる
+total = by_shop.agg(F.sum("yen").alias("yen")).first()["yen"]
+print("全店の合計:", total)
+print("12,100 円と一致:", total == 12100)
+# @cell 7 SQL のセルで件数と合計を求める
+%sql
+SELECT count(*) AS orders, sum(qty * price) AS yen
+FROM workspace.bookshop.orders_fixed;
+# @cell 8 SQL の結果を Python で受け取る
+row = _sqldf.first()
+print("件数:", row["orders"], "合計:", row["yen"])
+# @cell 9 （章末の練習）書名ごとの冊数を求める
+by_book = (
+    df.groupBy("book")
+      .agg(F.sum("qty").alias("books"))
+      .orderBy("book")
+)
+display(by_book)
+# @cell 10 （よくある間違い）列名を書き誤る @expect-error
+display(df.groupBy("shop").agg(F.sum(F.col("qyt") * F.col("price")).alias("yen")))

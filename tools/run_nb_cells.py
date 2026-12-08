@@ -34,6 +34,7 @@ STATE_JS = """(()=>{const c=%s[%%d];if(!c)return 'none';
  return b?b.dataset.testid.replace('notebook-cell-run-button-',''):'unknown'})()""" % CELLS
 
 OUT_JS = r"""(async()=>{const c=%s[%%d];const res={};
+ if(c){c.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,1200));}  // 画面の外の表は描かれないので、見える位置に出す
  const o=c&&c.querySelector('[data-testid="notebook-cell-output-container"]');
  if(!o){res.text='';return JSON.stringify(res);}
  const grid=o.querySelector('[data-testid="datagrid.grid.right"]');
@@ -52,7 +53,8 @@ OUT_JS = r"""(async()=>{const c=%s[%%d];const res={};
  }
  const err=o.querySelector('.ansiout, pre, [class*="error"]');
  const txt=o.innerText;
- if(/Error|エラー|Exception/.test(txt)&&!grid){res.error=txt.slice(0,3000);}
+ const failed=/最後の処理が失敗しました/.test(c.innerText);
+ if((failed||/Error|エラー|Exception/.test(txt))&&!grid){res.error=txt.slice(0,3000);}
  if(!grid){res.text=txt.slice(0,8000);}
  return JSON.stringify(res);})()""" % CELLS
 
