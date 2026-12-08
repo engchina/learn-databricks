@@ -28,12 +28,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_sql_steps import ROOT, ab, ev  # noqa: E402
 
 CELLS = "document.querySelectorAll('[data-testid=\"notebook-cell-container\"]')"
+# ノートブックは画面から遠いセルを描かないので、何番目の要素かではなく、セルの見出しの番号でセルを探す
+FIND = ("[...%s].find(c=>{const t=c.querySelector('[data-testid=\"notebook-cell-title-text\"]');"
+        "return t&&t.textContent.trim()==='%%d'})" % CELLS)
+TITLES = ("[...%s].map(c=>{const t=c.querySelector('[data-testid=\"notebook-cell-title-text\"]');"
+          "return t?+t.textContent.trim():null}).filter(x=>x)" % CELLS)
 
-STATE_JS = """(()=>{const c=%s[%%d];if(!c)return 'none';
+STATE_JS = """(()=>{const c=%s;if(!c)return 'none';
  const b=c.querySelector('[data-testid^="notebook-cell-run-button"]:not([data-testid$="menu-trigger"])');
- return b?b.dataset.testid.replace('notebook-cell-run-button-',''):'unknown'})()""" % CELLS
+ return b?b.dataset.testid.replace('notebook-cell-run-button-',''):'unknown'})()""" % FIND
 
-OUT_JS = r"""(async()=>{const c=%s[%%d];const res={};
+OUT_JS = r"""(async()=>{const c=%s;const res={};
  if(c){c.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,1200));}  // 画面の外の表は描かれないので、見える位置に出す
  const o=c&&c.querySelector('[data-testid="notebook-cell-output-container"]');
  if(!o){res.text='';return JSON.stringify(res);}
@@ -56,26 +61,41 @@ OUT_JS = r"""(async()=>{const c=%s[%%d];const res={};
  const failed=/最後の処理が失敗しました/.test(c.innerText);
  if((failed||/Error|エラー|Exception/.test(txt))&&!grid){res.error=txt.slice(0,3000);}
  if(!grid){res.text=txt.slice(0,8000);}
- return JSON.stringify(res);})()""" % CELLS
+ return JSON.stringify(res);})()""" % FIND
 
 
-def set_cell(i, text):
-    js = """(()=>{const c=%s[%d];if(!c)return 'nocell';
+def set_cell(n, text):
+    ensure(n)
+    js = """(()=>{const c=%s;if(!c)return 'nocell';
      const ed=monaco.editor.getEditors().find(e=>c.contains(e.getDomNode()));if(!ed)return 'noeditor';
      const m=ed.getModel();ed.focus();ed.executeEdits('book',[{range:m.getFullModelRange(),text:%s}]);ed.pushUndoStop();
-     return m.getValue()})()""" % (CELLS, i, json.dumps(text))
+     return m.getValue()})()""" % (FIND % n, json.dumps(text))
     return ev(js)
 
 
-def count_cells():
-    return ev('%s.length' % CELLS)
+def ensure(n):
+    """見出しが n のセルを画面に出す。見つからなければ、近いセルの方へ少しずつスクロールする。"""
+    for _ in range(30):
+        if ev("(()=>{const c=%s;if(!c)return false;c.scrollIntoView({block:'center'});return true})()" % (FIND % n)) is True:
+            time.sleep(0.8)
+            return
+        titles = ev(TITLES) or []
+        if not titles:
+            break
+        go_down = max(titles) < n
+        ev("(()=>{const cs=[...%s];const c=cs[%s];c.scrollIntoView({block:'%s'});return 1})()"
+           % (CELLS, 'cs.length-1' if go_down else '0', 'start' if go_down else 'end'))
+        time.sleep(0.8)
+    raise RuntimeError(f'ノートブックにセル {n} がありません。先に画面でセルを追加してください')
 
 
-def run_cell(i, max_wait=600):
+def run_cell(n, max_wait=600):
+    ensure(n)
+    i = n
     before = ev(STATE_JS % i)
-    prev_out = ev("(()=>{const o=%s[%d].querySelector('[data-testid=\"notebook-cell-output-container\"]');return o?o.innerText:''})()" % (CELLS, i))
-    ev("(()=>{const c=%s[%d];window.__nbSeen=false;clearInterval(window.__nbT);window.__nbT=setInterval(()=>{const b=c.querySelector('[data-testid^=\"notebook-cell-run-button\"]:not([data-testid$=\"menu-trigger\"])');if(b&&!/idle|success|error|fail/.test(b.dataset.testid))window.__nbSeen=true},50);return 1})()" % (CELLS, i))
-    ev("(()=>{const c=%s[%d];const b=c.querySelector('[data-testid^=\"notebook-cell-run-button\"]:not([data-testid$=\"menu-trigger\"])');b.click();return 1})()" % (CELLS, i))
+    prev_out = ev("(()=>{const o=%s.querySelector('[data-testid=\"notebook-cell-output-container\"]');return o?o.innerText:''})()" % (FIND % i))
+    ev("(()=>{const c=%s;window.__nbSeen=false;clearInterval(window.__nbT);window.__nbT=setInterval(()=>{const b=c.querySelector('[data-testid^=\"notebook-cell-run-button\"]:not([data-testid$=\"menu-trigger\"])');if(b&&!/idle|success|error|fail/.test(b.dataset.testid))window.__nbSeen=true},50);return 1})()" % (FIND % i))
+    ev("(()=>{const c=%s;const b=c.querySelector('[data-testid^=\"notebook-cell-run-button\"]:not([data-testid$=\"menu-trigger\"])');b.click();return 1})()" % (FIND % i))
     started = datetime.now(timezone.utc).isoformat(timespec='seconds')
     t0 = time.time()
     while True:
@@ -85,10 +105,10 @@ def run_cell(i, max_wait=600):
         if seen and re.search(r'idle|success|error|fail', str(st)):
             break
         if not seen and time.time() - t0 > 20:
-            now_out = ev("(()=>{const o=%s[%d].querySelector('[data-testid=\"notebook-cell-output-container\"]');return o?o.innerText:''})()" % (CELLS, i))
+            now_out = ev("(()=>{const o=%s.querySelector('[data-testid=\"notebook-cell-output-container\"]');return o?o.innerText:''})()" % (FIND % i))
             if now_out != prev_out:
                 break
-            raise RuntimeError(f'セル {i + 1} の実行が始まりません（状態: {before} → {st}）')
+            raise RuntimeError(f'セル {n} の実行が始まりません（状態: {before} → {st}）')
         if time.time() - t0 > max_wait:
             raise TimeoutError('セルの実行が終わりません')
     out = ev(OUT_JS % i)
@@ -131,15 +151,13 @@ def main():
     for c in cells:
         if only and c['step'] not in only:
             continue
-        i = int(c['step']) - 1
-        if count_cells() <= i:
-            raise RuntimeError(f'ノートブックにセル {i + 1} がありません。先に画面でセルを追加してください')
-        shown = set_cell(i, c['sql'].rstrip('\n'))
+        n = int(re.match(r'\d+', c['step']).group())  # 11b のように、同じセルを条件を変えて実行し直す記録も書ける
+        shown = set_cell(n, c['sql'].rstrip('\n'))
         if not isinstance(shown, str) or shown.strip() != c['sql'].strip():
-            raise RuntimeError(f'セル {i + 1} に書き込めません: {shown!r}')
+            raise RuntimeError(f'セル {n} に書き込めません: {shown!r}')
         time.sleep(0.5)
         ab('press', 'Escape')
-        started, out = run_cell(i)
+        started, out = run_cell(n)
         errored = bool(out.get('error'))
         passed = errored == c['expect_error']
         ok &= passed

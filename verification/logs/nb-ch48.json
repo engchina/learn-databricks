@@ -1,0 +1,238 @@
+{
+ "file": "notebooks/ch48.txt",
+ "steps": {
+  "10": {
+   "step": "10",
+   "title": "店舗を選ぶウィジェットを作る",
+   "expect_error": false,
+   "sql": "dbutils.widgets.dropdown(\"shop\", \"Kanda\", [\"Kanda\", \"Ueno\"], \"店舗\")\n",
+   "started_utc": "2026-12-08T07:10:09+00:00",
+   "pages": [
+    {
+     "text": "",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "11": {
+   "step": "11",
+   "title": "選んだ店舗の注文を Python で表示する",
+   "expect_error": false,
+   "sql": "shop = dbutils.widgets.get(\"shop\")\nprint(\"選んだ店舗:\", shop)\ndisplay(df.filter(F.col(\"shop\") == shop).orderBy(\"id\"))\n",
+   "started_utc": "2026-12-08T07:10:15+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "2",
+       "1200"
+      ],
+      [
+       "103",
+       "2026-04-02",
+       "Kanda",
+       "B",
+       "3",
+       "800"
+      ],
+      [
+       "105",
+       "2026-04-03",
+       "Kanda",
+       "C",
+       "2",
+       "1500"
+      ]
+     ],
+     "row_count": "3",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "12": {
+   "step": "12",
+   "title": "選んだ店舗の売上を SQL で求める",
+   "expect_error": false,
+   "sql": "%sql\nSELECT shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nWHERE shop = :shop\nGROUP BY shop;\n",
+   "started_utc": "2026-12-08T07:10:23+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "11b": {
+   "step": "11b",
+   "title": "上野店に切り替えて Python のセルを実行し直す",
+   "expect_error": false,
+   "sql": "shop = dbutils.widgets.get(\"shop\")\nprint(\"選んだ店舗:\", shop)\ndisplay(df.filter(F.col(\"shop\") == shop).orderBy(\"id\"))\n",
+   "started_utc": "2026-12-08T07:11:54+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "2",
+       "800"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "Ueno",
+       "C",
+       "1",
+       "1500"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "Ueno",
+       "A",
+       "1",
+       "1200"
+      ]
+     ],
+     "row_count": "3",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "12b": {
+   "step": "12b",
+   "title": "上野店に切り替えて SQL のセルを実行し直す",
+   "expect_error": false,
+   "sql": "%sql\nSELECT shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nWHERE shop = :shop\nGROUP BY shop;\n",
+   "started_utc": "2026-12-08T07:12:01+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "13": {
+   "step": "13",
+   "title": "（章末の練習）営業日を入れるウィジェットを作る",
+   "expect_error": false,
+   "sql": "dbutils.widgets.text(\"day\", \"2026-04-02\", \"営業日\")\n",
+   "started_utc": "2026-12-08T07:13:25+00:00",
+   "pages": [
+    {
+     "text": "",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "14": {
+   "step": "14",
+   "title": "（章末の練習）選んだ営業日の件数と売上を求める",
+   "expect_error": false,
+   "sql": "%sql\nSELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nWHERE day = to_date(:day);\n",
+   "started_utc": "2026-12-08T07:13:33+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "2",
+       "3900"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "14b": {
+   "step": "14b",
+   "title": "（章末の練習）営業日を 2026-04-03 に書き換えて実行し直す",
+   "expect_error": false,
+   "sql": "%sql\nSELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nWHERE day = to_date(:day);\n",
+   "started_utc": "2026-12-08T07:14:36+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "2",
+       "4200"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T07:14:44+00:00"
+}

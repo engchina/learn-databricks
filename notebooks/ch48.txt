@@ -1,0 +1,34 @@
+# @cell 10 店舗を選ぶウィジェットを作る
+dbutils.widgets.dropdown("shop", "Kanda", ["Kanda", "Ueno"], "店舗")
+# @cell 11 選んだ店舗の注文を Python で表示する
+shop = dbutils.widgets.get("shop")
+print("選んだ店舗:", shop)
+display(df.filter(F.col("shop") == shop).orderBy("id"))
+# @cell 12 選んだ店舗の売上を SQL で求める
+%sql
+SELECT shop, count(*) AS orders, sum(qty * price) AS yen
+FROM workspace.bookshop.orders_fixed
+WHERE shop = :shop
+GROUP BY shop;
+# @cell 11b 上野店に切り替えて Python のセルを実行し直す
+shop = dbutils.widgets.get("shop")
+print("選んだ店舗:", shop)
+display(df.filter(F.col("shop") == shop).orderBy("id"))
+# @cell 12b 上野店に切り替えて SQL のセルを実行し直す
+%sql
+SELECT shop, count(*) AS orders, sum(qty * price) AS yen
+FROM workspace.bookshop.orders_fixed
+WHERE shop = :shop
+GROUP BY shop;
+# @cell 13 （章末の練習）営業日を入れるウィジェットを作る
+dbutils.widgets.text("day", "2026-04-02", "営業日")
+# @cell 14 （章末の練習）選んだ営業日の件数と売上を求める
+%sql
+SELECT count(*) AS orders, sum(qty * price) AS yen
+FROM workspace.bookshop.orders_fixed
+WHERE day = to_date(:day);
+# @cell 14b （章末の練習）営業日を 2026-04-03 に書き換えて実行し直す
+%sql
+SELECT count(*) AS orders, sum(qty * price) AS yen
+FROM workspace.bookshop.orders_fixed
+WHERE day = to_date(:day);
