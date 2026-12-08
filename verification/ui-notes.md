@@ -161,3 +161,12 @@ SQL の実行結果は `verification/logs/*.json` に自動で記録していま
 - 16:35　警告 1 件：「… is reading `/Volumes/workspace/bookshop_flow/inbox`, which is an external location that does not have file events enabled. Directory listing will be used to discover files. Enable file events on the external location for better performance.」。性能の注意で、結果には影響しない。
 - 16:36　SQL エディタのクエリを開くと、パイプラインのファイルと同じ並びのタブに開き、上に「除外」と表示された。押すと「パイプラインに含める」（押さなかった）。最初の実行で「新しいセッションを開始しますか？ スキーマが変更されました。…」が出たので「はい、セッションを開始して実行します」を押した。手順 2（LIST）は orders_2026-04-01.csv（85 バイト）、手順 3 は 101（qty 2、rev 1）と 102（qty 1、rev 1）の 2 行、source_file はどちらも orders_2026-04-01.csv（図 51-13）。
 - 16:37　章末の練習（practice/ch51.sql）：orders 2、yen 3200（図 51-15）。
+
+## 第52章（2026-12-08）
+
+- 16:40　ノートブック「原票を受信箱に届ける」にセル 2 を足して実行したところ、最初は「NameError: name 'inbox' is not defined」になった（ノートブックのセッションが切れていて、セル 1 の inbox が残っていなかった）。セル 2 の 1 行目に inbox の代入を足して実行し直すと、「Wrote 85 bytes.」「Wrote 86 bytes.」と 3 ファイルの一覧（図 52-1）。
+- 16:41　パイプラインの「パイプラインを実行」の右の ∨ を開くと、「テーブル完全に更新してパイプラインを実行」「ドライラン」「別の設定で今すぐ実行」「更新するテーブルを選択」「失敗したテーブルをリフレッシュ」（灰色）が並んだ（第 56 章で使う）。閉じて「パイプラインを実行」を押した。
+- 16:42　約 10 秒で終わり、orders_raw は 6s、緑のチェック。この実行では「出力レコード」の欄は「-」（10 秒後に見直しても「-」）（図 52-2）。
+- 16:43　SQL エディタで sql/ch52.sql。手順 1：3 ファイル × 2 行（3200、3900、4200）（図 52-3）。手順 2：DESCRIBE HISTORY は 版 0 CREATE TABLE、版 1 DLT SETUP、版 2 STREAMING UPDATE 2 行（07:34:43 UTC）、版 3 STREAMING UPDATE 4 行（07:42:09）、版 4 STREAMING UPDATE 0 行（07:42:10）（図 52-4）。
+- 16:44　章末の練習：Kanda 3 / 7800、Ueno 3 / 3500（図 52-5）。
+- 16:44　右端の時計のアイコンはファイルの「バージョン履歴」（16:33 と 16:35 の版）で、パイプラインのランの履歴ではなかった。左端の 2 つ目のアイコンは「テスト」の欄（「まだテストは見つかっていません」）。どちらも本文では使わない。
