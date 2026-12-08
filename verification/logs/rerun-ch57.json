@@ -1,0 +1,38 @@
+{
+ "file": "verification/rerun/ch57.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "第57章〜第60章の再検証の準備：閉店報告の表 closing を削除し、第57章の前の状態に戻す（履歴も消える）",
+   "expect_error": false,
+   "sql": "DROP TABLE IF EXISTS workspace.bookshop_flow.closing;\n",
+   "started_utc": "2026-12-08T09:58:35+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "closing がなくなったことを確かめる",
+   "expect_error": false,
+   "sql": "SHOW TABLES IN workspace.bookshop_flow LIKE 'closing';\n",
+   "started_utc": "2026-12-08T09:58:43+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T09:58:49+00:00"
+}

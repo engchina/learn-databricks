@@ -6,7 +6,7 @@
    "title": "3 つの道筋で作った帳簿と、日報・閉店報告の件数と金額を並べる",
    "expect_error": false,
    "sql": "SELECT '1 orders_fixed（第3部 MERGE）' AS source, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nUNION ALL\nSELECT '2 orders_latest（第3部 ビュー）', count(*), sum(qty * price)\nFROM workspace.bookshop.orders_latest\nUNION ALL\nSELECT '3 orders_current（第6部 パイプライン）', count(*), sum(qty * price)\nFROM workspace.bookshop_flow.orders_current\nUNION ALL\nSELECT '4 shop_sales（日報）', sum(orders), sum(yen)\nFROM workspace.bookshop_flow.shop_sales\nUNION ALL\nSELECT '5 closing（閉店報告）', NULL, sum(yen)\nFROM workspace.bookshop_flow.closing\nORDER BY source;\n",
-   "started_utc": "2026-12-08T08:29:09+00:00",
+   "started_utc": "2026-12-08T10:02:27+00:00",
    "pages": [
     {
      "nav": null,
@@ -54,7 +54,7 @@
    "title": "パイプラインの帳簿と第3部の帳簿を、行の単位で両方向に突き合わせる",
    "expect_error": false,
    "sql": "SELECT 'orders_current だけにある' AS side, *\nFROM (\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop_flow.orders_current\n  EXCEPT\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop.orders_fixed\n)\nUNION ALL\nSELECT 'orders_fixed だけにある' AS side, *\nFROM (\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop.orders_fixed\n  EXCEPT\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop_flow.orders_current\n);\n",
-   "started_utc": "2026-12-08T08:29:21+00:00",
+   "started_utc": "2026-12-08T10:02:38+00:00",
    "pages": [
     {
      "nav": null,
@@ -81,7 +81,7 @@
    "title": "注文 102 が、原票から帳簿までの各段階でどう見えるか",
    "expect_error": false,
    "sql": "SELECT '1 orders_raw' AS stage, id, qty, price, rev, source_file\nFROM workspace.bookshop_flow.orders_raw WHERE id = 102\nUNION ALL\nSELECT '2 orders_clean', id, qty, price, rev, source_file\nFROM workspace.bookshop_flow.orders_clean WHERE id = 102\nUNION ALL\nSELECT '3 orders_current', id, qty, price, rev, source_file\nFROM workspace.bookshop_flow.orders_current WHERE id = 102\nUNION ALL\nSELECT '4 orders_fixed', id, qty, price, NULL, NULL\nFROM workspace.bookshop.orders_fixed WHERE id = 102\nORDER BY stage, rev;\n",
-   "started_utc": "2026-12-08T08:29:32+00:00",
+   "started_utc": "2026-12-08T10:02:47+00:00",
    "pages": [
     {
      "nav": null,
@@ -151,5 +151,5 @@
    "as_expected": true
   }
  },
- "updated_utc": "2026-12-08T08:29:38+00:00"
+ "updated_utc": "2026-12-08T10:02:53+00:00"
 }

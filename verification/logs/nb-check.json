@@ -6,7 +6,7 @@
    "title": "閉店報告と日報を並べる（第57章）",
    "expect_error": false,
    "sql": "%sql\nSELECT coalesce(c.shop, s.shop) AS shop,\n       c.yen AS closing_yen,\n       s.yen AS report_yen,\n       c.yen <=> s.yen AS matched\nFROM workspace.bookshop_flow.closing AS c\nFULL OUTER JOIN workspace.bookshop_flow.shop_sales AS s\n  ON c.shop = s.shop\nORDER BY shop;\n",
-   "started_utc": "2026-12-08T08:07:26+00:00",
+   "started_utc": "2026-12-08T09:59:35+00:00",
    "pages": [
     {
      "rows": [
@@ -41,7 +41,7 @@
    "title": "合わない店舗があれば失敗させる（第57章）",
    "expect_error": false,
    "sql": "%sql\nSELECT CASE\n         WHEN count(*) = 0 THEN '閉店報告と日報は一致しました'\n         ELSE raise_error(concat('閉店報告と日報が合わない店舗があります: ', array_join(collect_list(coalesce(c.shop, s.shop)), ', ')))\n       END AS result\nFROM workspace.bookshop_flow.closing AS c\nFULL OUTER JOIN workspace.bookshop_flow.shop_sales AS s\n  ON c.shop = s.shop\nWHERE NOT (c.yen <=> s.yen);\n",
-   "started_utc": "2026-12-08T08:07:36+00:00",
+   "started_utc": "2026-12-08T09:59:47+00:00",
    "pages": [
     {
      "rows": [
@@ -60,5 +60,5 @@
    "as_expected": true
   }
  },
- "updated_utc": "2026-12-08T08:07:42+00:00"
+ "updated_utc": "2026-12-08T09:59:53+00:00"
 }

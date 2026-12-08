@@ -6,7 +6,7 @@
    "title": "閉店報告と日報が合わない店舗の数",
    "expect_error": false,
    "sql": "SELECT count(*) AS mismatched\nFROM workspace.bookshop_flow.closing AS c\nFULL OUTER JOIN workspace.bookshop_flow.shop_sales AS s\n  ON c.shop = s.shop\nWHERE NOT (c.yen <=> s.yen);\n",
-   "started_utc": "2026-12-08T08:24:13+00:00",
+   "started_utc": "2026-12-08T10:01:39+00:00",
    "pages": [
     {
      "nav": null,
@@ -30,7 +30,7 @@
    "title": "閉店報告の合計と日報の合計",
    "expect_error": false,
    "sql": "SELECT (SELECT sum(yen) FROM workspace.bookshop_flow.closing)    AS closing_total,\n       (SELECT sum(yen) FROM workspace.bookshop_flow.shop_sales) AS report_total;\n",
-   "started_utc": "2026-12-08T08:24:21+00:00",
+   "started_utc": "2026-12-08T10:01:47+00:00",
    "pages": [
     {
      "nav": null,
@@ -52,5 +52,5 @@
    "as_expected": true
   }
  },
- "updated_utc": "2026-12-08T08:24:27+00:00"
+ "updated_utc": "2026-12-08T10:01:53+00:00"
 }

@@ -6,7 +6,7 @@
    "title": "上野店の店長が数え直し、閉店報告を 4,300 円に訂正する",
    "expect_error": false,
    "sql": "UPDATE workspace.bookshop_flow.closing SET yen = 4300 WHERE shop = 'Ueno';\n",
-   "started_utc": "2026-12-08T08:21:52+00:00",
+   "started_utc": "2026-12-08T10:01:17+00:00",
    "pages": [
     {
      "nav": null,
@@ -30,7 +30,7 @@
    "title": "訂正した閉店報告を読む",
    "expect_error": false,
    "sql": "SELECT * FROM workspace.bookshop_flow.closing ORDER BY shop;\n",
-   "started_utc": "2026-12-08T08:22:01+00:00",
+   "started_utc": "2026-12-08T10:01:27+00:00",
    "pages": [
     {
      "nav": null,
@@ -60,7 +60,7 @@
    "title": "closing の履歴で、いつ何を変えたかを確かめる",
    "expect_error": false,
    "sql": "SELECT version, timestamp, operation, operationMetrics['numUpdatedRows'] AS updated_rows,\n       operationParameters['auto'] AS auto\nFROM (DESCRIBE HISTORY workspace.bookshop_flow.closing)\nORDER BY version;\n",
-   "started_utc": "2026-12-08T08:46:53+00:00",
+   "started_utc": "2026-12-08T10:02:03+00:00",
    "pages": [
     {
      "nav": null,
@@ -74,42 +74,42 @@
       ],
       [
        "0",
-       "2026-12-08T08:06:12.723+00:00",
+       "2026-12-08T09:58:57.350+00:00",
        "CREATE OR REPLACE TABLE",
        "null",
        "null"
       ],
       [
        "1",
-       "2026-12-08T08:06:15.477+00:00",
+       "2026-12-08T09:58:58.828+00:00",
        "WRITE",
        "null",
        "null"
       ],
       [
        "2",
-       "2026-12-08T08:14:33.522+00:00",
+       "2026-12-08T10:00:29.861+00:00",
        "UPDATE",
        "1",
        "null"
       ],
       [
        "3",
-       "2026-12-08T08:14:35.547+00:00",
+       "2026-12-08T10:00:30.879+00:00",
        "OPTIMIZE",
        "null",
        "true"
       ],
       [
        "4",
-       "2026-12-08T08:21:54.637+00:00",
+       "2026-12-08T10:01:19.774+00:00",
        "UPDATE",
        "1",
        "null"
       ],
       [
        "5",
-       "2026-12-08T08:21:55.612+00:00",
+       "2026-12-08T10:01:20.774+00:00",
        "OPTIMIZE",
        "null",
        "true"
@@ -123,5 +123,5 @@
    "as_expected": true
   }
  },
- "updated_utc": "2026-12-08T08:46:59+00:00"
+ "updated_utc": "2026-12-08T10:02:09+00:00"
 }

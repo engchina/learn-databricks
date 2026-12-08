@@ -228,7 +228,7 @@ SQL の実行結果は `verification/logs/*.json` に自動で記録していま
 
 ## 第59章（2026-12-08）
 
-- 17:21　sql/ch59.sql 手順 1：num_affected_rows 1。手順 2：Kanda 7800、Ueno 4300。手順 3（17:22、timestamp を足して実行し直し）：版 0 CREATE OR REPLACE TABLE、1 WRITE、2 UPDATE 1（08:14:33 UTC）、3 OPTIMIZE、4 UPDATE 1（08:21:54 UTC）、5 OPTIMIZE（図 59-1）。OPTIMIZE は本書で実行していない。
+- 17:21　sql/ch59.sql 手順 1：num_affected_rows 1。手順 2：Kanda 7800、Ueno 4300。手順 3（17:22、timestamp を足して実行し直し）：版 0 CREATE OR REPLACE TABLE、1 WRITE、2 UPDATE 1（08:14:33 UTC）、3 OPTIMIZE、4 UPDATE 1（08:21:54 UTC）、5 OPTIMIZE。OPTIMIZE は本書で実行していない。図 59-1 と原稿の表は、下の「第57章〜第60章 直したスクリプトでの再検証」で撮り直し、書き込み直した（19:02）。
 - 17:22　第 58 章の失敗したランの画面で「ジョブ実行の修復」。画面「ジョブ実行を修復」：「再実行するタスクの選択　個々のタスクをクリックして選択するか、ホバータスクコントロールを使用して複数のタスクを選択します」、check_report が最初から選択、右に「コンピュート」（パフォーマンスを最適化 ✓）と「パラメータ」（空）、ボタン「キャンセル」「実行を修復（1）」（図 59-2）。何も変えずに「実行を修復（1）」。
 - 17:22　右上に「ラン<ID>を修復」の知らせ。ボタンは「ジョブ実行をキャンセル」に。ステータス「実行中」、check_report「保留中 · 4s · 3回試行」、run_pipeline「成功 · 1m 2s」（図 59-3）。
 - 17:23　約 1 分で終了。ステータス「成功」、開始 17:14、終了 17:23、期間 1m 44s。run_pipeline 成功 1m 2s（変わらず）、check_report 成功 11s 3回試行（図 59-4）。
@@ -280,3 +280,18 @@ tools/run_sql_steps.py を直した後（実行された本文を runCmd で確�
 - 18:54　practice/ch58.sql 手順 1・2。前回と同じ：明細 102 1600、104 1500、106 1200、合計 3 / 4300。
 - 18:55　verification/rerun/ch58.sql で後片付け：Ueno を 4300 に戻した（num_affected_rows 1）。閉店報告は Kanda 7800 / Ueno 4300。履歴では版 12 が手順 1 の UPDATE、版 14 が後片付けの UPDATE（どちらも 1 行）、版 13・15 は自動の OPTIMIZE。
 - 原稿の実行結果の欄は、新しい記録から書き込み直しても変わらなかった（tools/fill_results.py --check で差分なし）。
+
+## 第57章〜第60章 直したスクリプトでの再検証（2026-12-08）
+
+tools/run_sql_steps.py と tools/run_nb_cells.py を直した後（実行された本文を runCmd で確かめるようにした後）、第 57 章〜第 60 章の SQL とノートブックのセルを、本の順にすべて実行し直した。ジョブの作成・実行・修復などの画面操作はやり直していない（ジョブのランの図は、前回のまま）。
+
+- 18:58　verification/rerun/ch57.sql：閉店報告の表 closing を DROP TABLE で削除した（第 58 章の実験で履歴が版 15 まで進んでいたため。第 59 章の手順 3 は履歴をすべて表示するので、第 57 章の前の状態に戻してから実行し直す）。手順 2 の SHOW TABLES は 0 行。
+- 18:58　sql/ch57.sql 手順 1・2：closing を作り直し、Kanda 7800、Ueno 4300。
+- 18:59　notebooks/check.txt（ノートブック「日報の検算」）セル 1：Kanda 7800/7800/true、Ueno 4300/4300/true。セル 2：「閉店報告と日報は一致しました」。
+- 19:00　practice/ch57.sql：orders_current 6 / 12100、Kanda 3 / 7800、Ueno 3 / 4300。
+- 19:00　sql/ch58.sql 手順 1〜3（Ueno を 4500 に、Kanda 7800 / Ueno 4500、Ueno の原票 4 行）、practice/ch58.sql（3 行、3 / 4300）。
+- 19:01　sql/ch59.sql 手順 1・2（Ueno を 4300 に、Kanda 7800 / Ueno 4300）、practice/ch59.sql（mismatched 0、12100 / 12100）。
+- 19:02　sql/ch59.sql 手順 3：版 0 CREATE OR REPLACE TABLE、1 WRITE、2 UPDATE 1、3 OPTIMIZE（auto true）、4 UPDATE 1、5 OPTIMIZE（auto true）。前回と同じ並びで、時刻だけが変わった。この画面で図 59-1 を撮り直した。
+- 19:02　sql/ch60.sql 手順 1〜3：5 つの道筋すべて 6 / 12100（closing は 12100）、突き合わせは 0 行、注文 102 の各段階は前回と同じ。practice/ch60.sql：0 / 0 / 6 / 12100 / true。
+- 結果は、第 59 章の手順 3 の時刻を除いて、前回の記録とすべて同じだった。原稿で変わったのは、第 59 章の履歴の表の時刻だけ（tools/fill_results.py で書き込み直した）。
+- 第 58 章の実験のランと再試行の調べ（上の「第58章 再試行の回数の調べ」）の閉店報告の版（版 6〜15）は、この削除で消えた。記録は verification/logs/retry-ch58.json と rerun-ch58.json に残っている。

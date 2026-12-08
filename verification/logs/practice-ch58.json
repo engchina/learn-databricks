@@ -6,7 +6,7 @@
    "title": "上野店の帳簿（orders_current）の明細と合計",
    "expect_error": false,
    "sql": "SELECT id, day, book, qty, price, qty * price AS yen\nFROM workspace.bookshop_flow.orders_current\nWHERE shop = 'Ueno'\nORDER BY id;\n",
-   "started_utc": "2026-12-08T09:54:36+00:00",
+   "started_utc": "2026-12-08T10:00:57+00:00",
    "pages": [
     {
      "nav": null,
@@ -56,7 +56,7 @@
    "title": "上野店の帳簿の合計",
    "expect_error": false,
    "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_current\nWHERE shop = 'Ueno';\n",
-   "started_utc": "2026-12-08T09:54:44+00:00",
+   "started_utc": "2026-12-08T10:01:06+00:00",
    "pages": [
     {
      "nav": null,
@@ -78,5 +78,5 @@
    "as_expected": true
   }
  },
- "updated_utc": "2026-12-08T09:54:50+00:00"
+ "updated_utc": "2026-12-08T10:01:12+00:00"
 }
