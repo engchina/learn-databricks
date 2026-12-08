@@ -1,0 +1,121 @@
+{
+ "file": "sql/ch42.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "ダッシュボードのデータセット「訂正後の注文」の SQL",
+   "expect_error": false,
+   "sql": "SELECT id, day, shop, book, qty, price, qty * price AS amount\nFROM workspace.bookshop.orders_fixed;\n",
+   "started_utc": "2026-12-08T06:42:38+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price",
+       "amount"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "2",
+       "1200",
+       "2400"
+      ],
+      [
+       "103",
+       "2026-04-02",
+       "Kanda",
+       "B",
+       "3",
+       "800",
+       "2400"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "Ueno",
+       "C",
+       "1",
+       "1500",
+       "1500"
+      ],
+      [
+       "105",
+       "2026-04-03",
+       "Kanda",
+       "C",
+       "2",
+       "1500",
+       "3000"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "Ueno",
+       "A",
+       "1",
+       "1200",
+       "1200"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "2",
+       "800",
+       "1600"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "カウンターとグラフの数字を SQL で確かめる",
+   "expect_error": false,
+   "sql": "SELECT coalesce(shop, '全店') AS shop, sum(qty * price) AS amount\nFROM workspace.bookshop.orders_fixed\nGROUP BY ROLLUP(shop)\nORDER BY shop = '全店', shop;\n",
+   "started_utc": "2026-12-08T06:42:08+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "amount"
+      ],
+      [
+       "Kanda",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "4300"
+      ],
+      [
+       "全店",
+       "12100"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:42:45+00:00"
+}

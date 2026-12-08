@@ -126,14 +126,22 @@ def squash(t):
     return re.sub(r'\s+', '', t)
 
 
+_first_run = True
+
+
 def run(sql, max_wait=900):
+    global _first_run
+    opened = False
     if EDITOR_URL and '/editor/queries/' not in ab('get', 'url'):
         ab('open', EDITOR_URL)
+        opened = True
         for _ in range(30):
             time.sleep(1)
             if ev("!!document.querySelector('.monaco-editor .view-lines')") is True and idle():
                 break
         time.sleep(4)  # 保存済みのクエリー本文が読み込まれ終わるのを待つ
+    if opened or _first_run:
+        _first_run = False
         # 開き直したときは前回の結果が遅れて描かれるので、それが出そろうまで待つ
         for _ in range(10):
             if ev("document.querySelectorAll('%s').length>0" % SEL) is True:
@@ -151,9 +159,11 @@ def run(sql, max_wait=900):
     started = datetime.now(timezone.utc).isoformat(timespec='seconds')
     # 前回の結果を読み違えないよう、結果の欄をいったん閉じてから実行する。
     # 実行すると欄が開き直り、今回の結果だけが表示される
+    closed = False
     if 'button "下部のパネルを閉じる"' in ab('snapshot', '-i'):
         ab('find', 'role', 'button', 'click', '--name', '下部のパネルを閉じる')
         time.sleep(0.5)
+        closed = ev("document.querySelectorAll('%s').length===0" % SEL) is True
     ev(STAMP_JS)  # 念のため、残っている結果の中身も覚えておく
     ev(WATCH_JS)
     ab('find', 'role', 'button', 'click', '--name', 'クエリーを実行')
@@ -173,6 +183,13 @@ def run(sql, max_wait=900):
             # 実行中の表示を一度も見ていないうちは読まない
             if seen and (ev(FRESH_JS) is True or time.time() - idle_since > 8):
                 break
+            # 結果のキャッシュで一瞬で終わると実行中の表示を見逃す。
+            # 閉じた結果欄が開き直して表が出ていれば、今回の結果と判断する
+            # （閉じた欄が開き直すとき前回の結果が一瞬描かれることがあるので、中身が変わったことも確かめる）
+            if not seen and closed and time.time() - clicked > 3 and ev(FRESH_JS) is True:
+                time.sleep(2)
+                if ev(FRESH_JS) is True:
+                    break
             if not seen and time.time() - clicked > 10:
                 if retries >= 2:
                     raise RuntimeError('実行が始まりません')

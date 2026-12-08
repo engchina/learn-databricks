@@ -1,0 +1,30 @@
+{
+ "file": "practice/ch42.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "カウンター「注文の件数」の数字を SQL で確かめる",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders\nFROM workspace.bookshop.orders_fixed;\n",
+   "started_utc": "2026-12-08T06:42:15+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders"
+      ],
+      [
+       "6"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:42:22+00:00"
+}

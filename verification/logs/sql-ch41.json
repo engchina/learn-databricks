@@ -1,0 +1,36 @@
+{
+ "file": "sql/ch41.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "店舗別の売上を求める（グラフの元になる結果）",
+   "expect_error": false,
+   "sql": "SELECT shop, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nGROUP BY shop\nORDER BY shop;\n",
+   "started_utc": "2026-12-08T06:34:09+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "4300"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:34:17+00:00"
+}

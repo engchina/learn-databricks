@@ -1,0 +1,32 @@
+{
+ "file": "practice/ch43.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "上野店だけの売上と件数",
+   "expect_error": false,
+   "sql": "SELECT sum(qty * price) AS amount, count(*) AS orders\nFROM workspace.bookshop.orders_fixed\nWHERE shop = 'Ueno';\n",
+   "started_utc": "2026-12-08T06:46:56+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "amount",
+       "orders"
+      ],
+      [
+       "4300",
+       "3"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:47:02+00:00"
+}

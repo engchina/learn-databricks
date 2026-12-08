@@ -1,0 +1,62 @@
+{
+ "file": "sql/ch43.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "4 月 2 日から 4 月 3 日までの全店の売上と件数",
+   "expect_error": false,
+   "sql": "SELECT sum(qty * price) AS amount, count(*) AS orders\nFROM workspace.bookshop.orders_fixed\nWHERE day BETWEEN DATE'2026-04-02' AND DATE'2026-04-03';\n",
+   "started_utc": "2026-12-08T06:47:11+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "amount",
+       "orders"
+      ],
+      [
+       "8100",
+       "4"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "同じ期間の店舗別の売上",
+   "expect_error": false,
+   "sql": "SELECT shop, sum(qty * price) AS amount\nFROM workspace.bookshop.orders_fixed\nWHERE day BETWEEN DATE'2026-04-02' AND DATE'2026-04-03'\nGROUP BY shop\nORDER BY shop;\n",
+   "started_utc": "2026-12-08T06:46:48+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "amount"
+      ],
+      [
+       "Kanda",
+       "5400"
+      ],
+      [
+       "Ueno",
+       "2700"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:47:16+00:00"
+}
