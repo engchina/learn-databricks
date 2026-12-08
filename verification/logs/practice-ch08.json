@@ -1,0 +1,32 @@
+{
+ "file": "practice/ch08.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "テーブルの件数と売上合計を原票と突き合わせる",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders;\n",
+   "started_utc": "2026-12-08T05:03:39+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "6",
+       "11300"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:03:42+00:00"
+}

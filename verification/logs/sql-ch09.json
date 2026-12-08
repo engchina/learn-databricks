@@ -1,0 +1,163 @@
+{
+ "file": "sql/ch09.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "注文ごとの明細金額を求める",
+   "expect_error": false,
+   "sql": "SELECT id, day, shop, book, qty, price, qty * price AS amount\nFROM workspace.bookshop.orders\nORDER BY id;\n",
+   "started_utc": "2026-12-08T05:06:05+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price",
+       "amount"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "2",
+       "1200",
+       "2400"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "1",
+       "800",
+       "800"
+      ],
+      [
+       "103",
+       "2026-04-02",
+       "Kanda",
+       "B",
+       "3",
+       "800",
+       "2400"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "Ueno",
+       "C",
+       "1",
+       "1500",
+       "1500"
+      ],
+      [
+       "105",
+       "2026-04-03",
+       "Kanda",
+       "C",
+       "2",
+       "1500",
+       "3000"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "Ueno",
+       "A",
+       "1",
+       "1200",
+       "1200"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "金額の大きい順に上位 3 件を読む",
+   "expect_error": false,
+   "sql": "SELECT id, shop, qty * price AS amount\nFROM workspace.bookshop.orders\nORDER BY amount DESC, id\nLIMIT 3;\n",
+   "started_utc": "2026-12-08T05:06:10+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "shop",
+       "amount"
+      ],
+      [
+       "105",
+       "Kanda",
+       "3000"
+      ],
+      [
+       "101",
+       "Kanda",
+       "2400"
+      ],
+      [
+       "103",
+       "Kanda",
+       "2400"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "2,000 円以上の注文だけを選ぶ",
+   "expect_error": false,
+   "sql": "SELECT id, shop, qty * price AS amount\nFROM workspace.bookshop.orders\nWHERE qty * price >= 2000\nORDER BY id;\n",
+   "started_utc": "2026-12-08T05:06:15+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "shop",
+       "amount"
+      ],
+      [
+       "101",
+       "Kanda",
+       "2400"
+      ],
+      [
+       "103",
+       "Kanda",
+       "2400"
+      ],
+      [
+       "105",
+       "Kanda",
+       "3000"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:06:18+00:00"
+}

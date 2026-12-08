@@ -136,6 +136,7 @@ def run(sql, max_wait=900):
     ab('find', 'role', 'button', 'click', '--name', 'クエリーを実行')
     t0 = clicked = time.time()
     retries = 0
+    idle_since = None
     while True:
         time.sleep(1)
         if 'button "起動、アタッチ、実行"' in ab('snapshot', '-i'):  # ウェアハウスが停止していたときの確認画面
@@ -144,9 +145,12 @@ def run(sql, max_wait=900):
             continue
         if idle():
             seen = ev('window.__bookRunSeen') is True
-            if seen or ev(FRESH_JS) is True:
+            idle_since = idle_since or time.time()
+            # 結果欄の表示はボタンより遅れることがあるため、中身が変わるまで待つ。
+            # 前回とまったく同じ結果のときは、8 秒待ってから読み取る
+            if ev(FRESH_JS) is True or (seen and time.time() - idle_since > 8):
                 break
-            if time.time() - clicked > 10:
+            if not seen and time.time() - clicked > 10:
                 if retries >= 2:
                     raise RuntimeError('実行が始まりません')
                 retries += 1  # 実行が始まっていないので押し直しても二重実行にはならない
@@ -154,6 +158,9 @@ def run(sql, max_wait=900):
                 ev(WATCH_JS)
                 ab('find', 'role', 'button', 'click', '--name', 'クエリーを実行')
                 clicked = time.time()
+                idle_since = None
+        else:
+            idle_since = None
         if time.time() - t0 > max_wait:
             raise TimeoutError('クエリーが終わりません')
     time.sleep(1.5)

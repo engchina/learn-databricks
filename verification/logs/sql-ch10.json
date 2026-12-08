@@ -1,0 +1,105 @@
+{
+ "file": "sql/ch10.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "店舗ごとに件数と小計を求める",
+   "expect_error": false,
+   "sql": "SELECT shop, count(*) AS orders, sum(qty * price) AS subtotal\nFROM workspace.bookshop.orders\nGROUP BY shop\nORDER BY shop;\n",
+   "started_utc": "2026-12-08T05:05:29+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "subtotal"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "3500"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "小計の下に全店の合計行を付ける",
+   "expect_error": false,
+   "sql": "SELECT coalesce(shop, '全店') AS shop,\n       count(*) AS orders,\n       sum(qty * price) AS yen\nFROM workspace.bookshop.orders\nGROUP BY ROLLUP(shop)\nORDER BY shop = '全店', shop;\n",
+   "started_utc": "2026-12-08T05:06:27+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "3500"
+      ],
+      [
+       "全店",
+       "6",
+       "11300"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "小計の合計と全店合計を突き合わせる",
+   "expect_error": false,
+   "sql": "WITH by_shop AS (\n  SELECT shop, sum(qty * price) AS subtotal\n  FROM workspace.bookshop.orders\n  GROUP BY shop\n)\nSELECT\n  (SELECT sum(subtotal) FROM by_shop) AS sum_of_subtotals,\n  (SELECT sum(qty * price) FROM workspace.bookshop.orders) AS grand_total,\n  (SELECT sum(subtotal) FROM by_shop) = (SELECT sum(qty * price) FROM workspace.bookshop.orders) AS matched;\n",
+   "started_utc": "2026-12-08T05:05:39+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "sum_of_subtotals",
+       "grand_total",
+       "matched"
+      ],
+      [
+       "11300",
+       "11300",
+       "true"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:06:31+00:00"
+}

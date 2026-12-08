@@ -1,0 +1,30 @@
+{
+ "file": "practice/ch07.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "型を決めて読み、売れた冊数の合計を求める",
+   "expect_error": false,
+   "sql": "SELECT sum(qty) AS books\nFROM read_files(\n  '/Volumes/workspace/bookshop/raw/orders.csv',\n  format => 'csv',\n  header => true,\n  schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT'\n);\n",
+   "started_utc": "2026-12-08T05:02:13+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "books"
+      ],
+      [
+       "10"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:02:17+00:00"
+}

@@ -1,0 +1,207 @@
+{
+ "file": "sql/ch07.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "列の名前と型を自分で決めて読む",
+   "expect_error": false,
+   "sql": "SELECT *\nFROM read_files(\n  '/Volumes/workspace/bookshop/raw/orders.csv',\n  format => 'csv',\n  header => true,\n  schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT'\n);\n",
+   "started_utc": "2026-12-08T05:01:58+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "2",
+       "1200"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "1",
+       "800"
+      ],
+      [
+       "103",
+       "2026-04-02",
+       "Kanda",
+       "B",
+       "3",
+       "800"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "Ueno",
+       "C",
+       "1",
+       "1500"
+      ],
+      [
+       "105",
+       "2026-04-03",
+       "Kanda",
+       "C",
+       "2",
+       "1500"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "Ueno",
+       "A",
+       "1",
+       "1200"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "決めた型が使われていることを確かめる",
+   "expect_error": false,
+   "sql": "SELECT typeof(id) AS id_type, typeof(day) AS day_type, typeof(qty) AS qty_type\nFROM read_files(\n  '/Volumes/workspace/bookshop/raw/orders.csv',\n  format => 'csv',\n  header => true,\n  schema => 'id INT, day DATE, shop STRING, book STRING, qty INT, price INT'\n)\nLIMIT 1;\n",
+   "started_utc": "2026-12-08T05:02:03+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id_type",
+       "day_type",
+       "qty_type"
+      ],
+      [
+       "int",
+       "date",
+       "int"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "型を間違えて決めると値はどうなるか",
+   "expect_error": false,
+   "sql": "SELECT id, shop\nFROM read_files(\n  '/Volumes/workspace/bookshop/raw/orders.csv',\n  format => 'csv',\n  header => true,\n  schema => 'id INT, day DATE, shop INT, book STRING, qty INT, price INT'\n);\n",
+   "started_utc": "2026-12-08T05:02:24+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "shop"
+      ],
+      [
+       "101",
+       "null"
+      ],
+      [
+       "102",
+       "null"
+      ],
+      [
+       "103",
+       "null"
+      ],
+      [
+       "104",
+       "null"
+      ],
+      [
+       "105",
+       "null"
+      ],
+      [
+       "106",
+       "null"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "読めなかった値を退避する列を付けて読む",
+   "expect_error": false,
+   "sql": "SELECT id, shop, _rescued_data\nFROM read_files(\n  '/Volumes/workspace/bookshop/raw/orders.csv',\n  format => 'csv',\n  header => true,\n  schema => 'id INT, day DATE, shop INT, book STRING, qty INT, price INT',\n  rescuedDataColumn => '_rescued_data'\n);\n",
+   "started_utc": "2026-12-08T05:02:29+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "shop",
+       "_rescued_data"
+      ],
+      [
+       "101",
+       "null",
+       "{\"shop\":\"Kanda\",\"_file_path\":\"dbfs:/Volumes/workspace/bookshop/raw/orders.csv\"}"
+      ],
+      [
+       "102",
+       "null",
+       "{\"shop\":\"Ueno\",\"_file_path\":\"dbfs:/Volumes/workspace/bookshop/raw/orders.csv\"}"
+      ],
+      [
+       "103",
+       "null",
+       "{\"shop\":\"Kanda\",\"_file_path\":\"dbfs:/Volumes/workspace/bookshop/raw/orders.csv\"}"
+      ],
+      [
+       "104",
+       "null",
+       "{\"shop\":\"Ueno\",\"_file_path\":\"dbfs:/Volumes/workspace/bookshop/raw/orders.csv\"}"
+      ],
+      [
+       "105",
+       "null",
+       "{\"shop\":\"Kanda\",\"_file_path\":\"dbfs:/Volumes/workspace/bookshop/raw/orders.csv\"}"
+      ],
+      [
+       "106",
+       "null",
+       "{\"shop\":\"Ueno\",\"_file_path\":\"dbfs:/Volumes/workspace/bookshop/raw/orders.csv\"}"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:02:33+00:00"
+}

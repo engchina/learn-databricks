@@ -1,0 +1,40 @@
+{
+ "file": "practice/ch10.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "店舗ごとの冊数と全店の冊数を求める",
+   "expect_error": false,
+   "sql": "SELECT coalesce(shop, '全店') AS shop, sum(qty) AS books\nFROM workspace.bookshop.orders\nGROUP BY ROLLUP(shop)\nORDER BY shop = '全店', shop;\n",
+   "started_utc": "2026-12-08T05:05:44+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "books"
+      ],
+      [
+       "Kanda",
+       "7"
+      ],
+      [
+       "Ueno",
+       "3"
+      ],
+      [
+       "全店",
+       "10"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:05:48+00:00"
+}

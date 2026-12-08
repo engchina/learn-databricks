@@ -1,0 +1,30 @@
+{
+ "file": "practice/ch09.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "1,500 円以上の注文の件数を数える",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders_1500\nFROM workspace.bookshop.orders\nWHERE qty * price >= 1500;\n",
+   "started_utc": "2026-12-08T05:05:24+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders_1500"
+      ],
+      [
+       "4"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:05:28+00:00"
+}
