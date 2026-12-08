@@ -22,3 +22,9 @@ dbutils.fs.put(f"{inbox}/orders_2026-04-04.csv", """id,day,shop,book,qty,price
 107,2026-04-04,Kanda,B,1,
 """, overwrite=True)
 display(dbutils.fs.ls(inbox))
+# @cell 4 注文102の訂正票（第2版）を届ける（第55章）
+inbox = "/Volumes/workspace/bookshop_flow/inbox"
+dbutils.fs.put(f"{inbox}/orders_2026-04-01_rev2.csv", """id,day,shop,book,qty,price,rev
+102,2026-04-01,Ueno,B,2,800,2
+""", overwrite=True)
+display(dbutils.fs.ls(inbox))

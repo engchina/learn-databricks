@@ -1,0 +1,44 @@
+{
+ "file": "practice/ch55.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "day_sales を日付の順に読む",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.day_sales ORDER BY day;\n",
+   "started_utc": "2026-12-08T08:00:08+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "orders",
+       "yen"
+      ],
+      [
+       "2026-04-01",
+       "2",
+       "4000"
+      ],
+      [
+       "2026-04-02",
+       "2",
+       "3900"
+      ],
+      [
+       "2026-04-03",
+       "2",
+       "4200"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:00:14+00:00"
+}

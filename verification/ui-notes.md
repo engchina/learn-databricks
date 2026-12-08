@@ -188,3 +188,11 @@ SQL の実行結果は `verification/logs/*.json` に自動で記録していま
 - 16:55　パイプライングラフ：ソース → orders_raw（出力 1）→ orders_clean（出力 6、右下に削除 1 の印）→ day_sales（3）と shop_sales（2）（図 54-5）。
 - 16:56　SQL エディタで sql/ch54.sql。手順 1：orders_raw 7、orders_clean 6（図 54-6）。手順 2：Kanda 3 / 7800、Ueno 3 / 3500（図 54-7）。手順 3（orders_raw を店舗ごと）：Kanda 4 / 7800、Ueno 3 / 3500。
 - 16:57　章末の練習（LEFT ANTI JOIN）：107、2026-04-04、Kanda、B、1、null、1、orders_2026-04-04.csv（図 54-8）。
+
+## 第55章（2026-12-08）
+
+- 16:57　ノートブックにセル 4 を足して実行。「Wrote 61 bytes.」と 5 ファイル（orders_2026-04-01_rev2.csv は 61 バイト）（図 55-1）。
+- 16:58　パイプラインで shop_sales.sql と day_sales.sql の FROM を orders_current に書き換え、orders_current.sql を足した（図 55-2）。shop_sales.sql を書き換えるときに、エディタが 2 つ見えていて自動入力が 1 回失敗したので、入れ直して FROM orders_current になったことを確かめた。
+- 16:59　「パイプラインを実行」。約 30 秒で終わった。テーブルの欄の見出しは「名前 | 期間 | 出力レコード | アップサートされたレコード | エクスペクテーション | 削除されたレコード | インクリメンタリゼーション」。day_sales 出力 3「フルリコンピュート」、orders_clean 出力 1「2件が成功」、orders_current 7s アップサート 6、削除 0、orders_raw 出力 1（図 55-3）。グラフは ソース → orders_raw → orders_clean → orders_current → day_sales / shop_sales（図 55-4）。
+- 17:00　SQL エディタで sql/ch55.sql。手順 1：orders_clean の 102 は rev 1（qty 1、orders_2026-04-01.csv）と rev 2（qty 2、orders_2026-04-01_rev2.csv）（図 55-5）。手順 2：orders_current 6 行、102 は qty 2 rev 2（図 55-6）。手順 3：Kanda 3 / 7800、Ueno 3 / 4300。手順 4：6 / 12100（図 55-7）。手順 5：orders_clean の合計は 7 / 12900。
+- 17:01　章末の練習：day_sales は 04-01 2 / 4000、04-02 2 / 3900、04-03 2 / 4200（図 55-8）。

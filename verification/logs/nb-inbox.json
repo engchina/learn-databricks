@@ -117,7 +117,60 @@
    ],
    "errored": false,
    "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "注文102の訂正票（第2版）を届ける（第55章）",
+   "expect_error": false,
+   "sql": "inbox = \"/Volumes/workspace/bookshop_flow/inbox\"\ndbutils.fs.put(f\"{inbox}/orders_2026-04-01_rev2.csv\", \"\"\"id,day,shop,book,qty,price,rev\n102,2026-04-01,Ueno,B,2,800,2\n\"\"\", overwrite=True)\ndisplay(dbutils.fs.ls(inbox))\n",
+   "started_utc": "2026-12-08T07:57:06+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "path",
+       "name",
+       "size",
+       "modificationTime"
+      ],
+      [
+       "dbfs:/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-01.csv",
+       "orders_2026-04-01.csv",
+       "85",
+       "1796714953000"
+      ],
+      [
+       "dbfs:/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-01_rev2.csv",
+       "orders_2026-04-01_rev2.csv",
+       "61",
+       "1796716628000"
+      ],
+      [
+       "dbfs:/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-02.csv",
+       "orders_2026-04-02.csv",
+       "85",
+       "1796715684000"
+      ],
+      [
+       "dbfs:/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-03.csv",
+       "orders_2026-04-03.csv",
+       "86",
+       "1796715684000"
+      ],
+      [
+       "dbfs:/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-04.csv",
+       "orders_2026-04-04.csv",
+       "53",
+       "1796716345000"
+      ]
+     ],
+     "row_count": "5",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
   }
  },
- "updated_utc": "2026-12-08T07:52:34+00:00"
+ "updated_utc": "2026-12-08T07:57:15+00:00"
 }

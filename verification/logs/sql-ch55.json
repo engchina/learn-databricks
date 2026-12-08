@@ -1,0 +1,218 @@
+{
+ "file": "sql/ch55.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "orders_clean には、注文 102 の 2 つの版が残っている",
+   "expect_error": false,
+   "sql": "SELECT id, qty, price, rev, source_file\nFROM workspace.bookshop_flow.orders_clean\nWHERE id = 102\nORDER BY rev;\n",
+   "started_utc": "2026-12-08T07:59:24+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "qty",
+       "price",
+       "rev",
+       "source_file"
+      ],
+      [
+       "102",
+       "1",
+       "800",
+       "1",
+       "orders_2026-04-01.csv"
+      ],
+      [
+       "102",
+       "2",
+       "800",
+       "2",
+       "orders_2026-04-01_rev2.csv"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "orders_current は、注文ごとに最新の版だけ",
+   "expect_error": false,
+   "sql": "SELECT id, day, shop, book, qty, price, rev, source_file\nFROM workspace.bookshop_flow.orders_current\nORDER BY id;\n",
+   "started_utc": "2026-12-08T07:59:35+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price",
+       "rev",
+       "source_file"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "2",
+       "1200",
+       "1",
+       "orders_2026-04-01.csv"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "2",
+       "800",
+       "2",
+       "orders_2026-04-01_rev2.csv"
+      ],
+      [
+       "103",
+       "2026-04-02",
+       "Kanda",
+       "B",
+       "3",
+       "800",
+       "1",
+       "orders_2026-04-02.csv"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "Ueno",
+       "C",
+       "1",
+       "1500",
+       "1",
+       "orders_2026-04-02.csv"
+      ],
+      [
+       "105",
+       "2026-04-03",
+       "Kanda",
+       "C",
+       "2",
+       "1500",
+       "1",
+       "orders_2026-04-03.csv"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "Ueno",
+       "A",
+       "1",
+       "1200",
+       "1",
+       "orders_2026-04-03.csv"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "店舗ごとの売上",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.shop_sales ORDER BY shop;\n",
+   "started_utc": "2026-12-08T07:59:46+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "件数と合計の検算",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_current;\n",
+   "started_utc": "2026-12-08T07:59:57+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "6",
+       "12100"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "5": {
+   "step": "5",
+   "title": "よくある間違い：orders_clean のまま合計すると、注文 102 を二重に数える",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_clean;\n",
+   "started_utc": "2026-12-08T08:00:26+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "7",
+       "12900"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:00:32+00:00"
+}
