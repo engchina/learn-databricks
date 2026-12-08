@@ -25,7 +25,7 @@ PARTS = {
     '06-lakeflow': '第6部　Lakeflow でパイプラインとジョブを組む',
 }
 # 本文で「試していない」「確かめられなかった」と正直に書いた箇所を拾う
-UNVERIFIED = re.compile(r'[^。\n]*(?:試していません|試していない|確かめられませんでした|確かめていません|確かめていない)[^。\n]*。?')
+UNVERIFIED = re.compile(r'(?:[^。\n]*。)?[^。\n]*(?:試していません|試していない|確かめられませんでした|確かめていません|確かめていない)[^。\n]*。?')
 MARK = re.compile(r'<!-- result (\S+) (\S+)')
 
 
@@ -84,7 +84,7 @@ def main():
         title = md.split('\n', 1)[0].lstrip('# ').strip()
         where = re.search(r'> \*\*入力する場所\*\*　([^｜\n]+)', md)
         where = where.group(1).strip() if where else ''
-        figs = re.findall(r'^\*図 (\d+-\d+)　', md, re.M)
+        figs = re.findall(r'^\s*\*図 (\d+-\d+)　', md, re.M)
         marks = MARK.findall(md)
         missing = [f'{lg} {st}' for lg, st in marks if lg not in logs or st not in logs[lg]['steps']]
         has_ex = '## 章末の練習' in md and '**解答**' in md and '**正解の確かめ方**' in md
@@ -114,7 +114,7 @@ def main():
             lines += ['## 画面操作の記録', '', '[ui-notes.md](ui-notes.md) から、この章に関係する部分を写しています。時刻は日本時間です。', '']
             for head, body in ui[n]:
                 lines += [f'### {head}', '', body, '']
-        unv = [u.strip() for u in UNVERIFIED.findall(md)]
+        unv = [u.strip().lstrip('- ').strip() for u in UNVERIFIED.findall(md)]
         if unv:
             lines += ['## 本書で試していないこと', '', '原稿の中で、実機で試していない、または確かめられなかったと書いた箇所です。', '']
             lines += [f'- {u}' for u in unv] + ['']
