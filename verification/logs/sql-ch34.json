@@ -1,0 +1,108 @@
+{
+ "file": "sql/ch34.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "システムテーブルで bookshop の表の由来を一覧する",
+   "expect_error": false,
+   "sql": "SELECT coalesce(source_table_full_name, '（ファイル）') AS source,\n       target_table_full_name AS target\nFROM system.access.table_lineage\nWHERE target_table_full_name LIKE 'workspace.bookshop.%'\nGROUP BY ALL\nORDER BY target, source;\n",
+   "started_utc": "2026-12-08T06:07:19+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "source",
+       "target"
+      ],
+      [
+       "（ファイル）",
+       "workspace.bookshop.books"
+      ],
+      [
+       "workspace.bookshop.order_lines",
+       "workspace.bookshop.daily_sales"
+      ],
+      [
+       "workspace.bookshop.books",
+       "workspace.bookshop.order_lines"
+      ],
+      [
+       "workspace.bookshop.orders",
+       "workspace.bookshop.order_lines"
+      ],
+      [
+       "（ファイル）",
+       "workspace.bookshop.orders"
+      ],
+      [
+       "workspace.bookshop.orders",
+       "workspace.bookshop.orders_fixed"
+      ],
+      [
+       "（ファイル）",
+       "workspace.bookshop.orders_fixed"
+      ],
+      [
+       "（ファイル）",
+       "workspace.bookshop.orders_latest"
+      ],
+      [
+       "workspace.bookshop.orders_fixed",
+       "workspace.bookshop.orders_trial"
+      ],
+      [
+       "（ファイル）",
+       "workspace.bookshop.orders_trial"
+      ],
+      [
+       "workspace.bookshop.orders",
+       "workspace.bookshop.orders_work"
+      ],
+      [
+       "workspace.bookshop.orders_work",
+       "workspace.bookshop.orders_work"
+      ],
+      [
+       "（ファイル）",
+       "workspace.bookshop.orders_work"
+      ]
+     ],
+     "row_count": "13",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "ファイルから作られた記録の読み取り元を確かめる",
+   "expect_error": false,
+   "sql": "SELECT DISTINCT source_path, source_type, target_table_name\nFROM system.access.table_lineage\nWHERE source_table_full_name IS NULL\n  AND target_table_full_name = 'workspace.bookshop.orders_fixed';\n",
+   "started_utc": "2026-12-08T06:23:50+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "source_path",
+       "source_type",
+       "target_table_name"
+      ],
+      [
+       "/Volumes/workspace/bookshop/raw/correction.csv/",
+       "PATH",
+       "orders_fixed"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:23:59+00:00"
+}

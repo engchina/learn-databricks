@@ -1,0 +1,38 @@
+{
+ "file": "sql/ch39.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "店舗別の集計の実行計画を表示する",
+   "expect_error": false,
+   "sql": "EXPLAIN\nSELECT shop, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nGROUP BY shop;\n",
+   "started_utc": "2026-12-08T06:09:22+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- == Initial Plan ==\n   PhotonResultStage\n   +- PhotonColumnarToRow\n      +- PhotonGroupingAgg(keys=[shop#33341], functions=[sum((qty#33343 * price#33344))])\n         +- PhotonScan parquet workspace.bookshop.orders_fixed[shop#33341,qty#33343,price#33344] DataFilters: [], DictionaryFilters: [], Format: parquet, Location: PreparedDeltaFileIndex(1 paths)[<保存場所>..., OptionalDataFilters: [], PartitionFilters: [], ReadSchema: struct<shop:string,qty:int,price:int>, RequiredDataFilters: []\n\n\n== Photon Explanation ==\nThe query is fully supported by Photon.\n== Optimizer Statistics (table names per statistics state) ==\n  missing = \n  partial = \n  full    = orders_fixed\n",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "絞り込みを加えた実行計画",
+   "expect_error": false,
+   "sql": "EXPLAIN\nSELECT shop, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nWHERE day = DATE'2026-04-01'\nGROUP BY shop;\n",
+   "started_utc": "2026-12-08T06:09:29+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- == Initial Plan ==\n   PhotonResultStage\n   +- PhotonColumnarToRow\n      +- PhotonGroupingAgg(keys=[shop#33545], functions=[sum((qty#33547 * price#33548))])\n         +- PhotonProject [shop#33545, qty#33547, price#33548]\n            +- PhotonScan parquet workspace.bookshop.orders_fixed[day#33544,shop#33545,qty#33547,price#33548] DataFilters: [isnotnull(day#33544), (day#33544 = 2026-04-01)], DictionaryFilters: [(day#33544 = 2026-04-01)], Format: parquet, Location: PreparedDeltaFileIndex(1 paths)[<保存場所>..., OptionalDataFilters: [], PartitionFilters: [], ReadSchema: struct<day:date,shop:string,qty:int,price:int>, RequiredDataFilters: [isnotnull(day#33544), (day#33544 = 2026-04-01)]\n\n\n== Photon Explanation ==\nThe query is fully supported by Photon.\n== Optimizer Statistics (table names per statistics state) ==\n  missing = \n  partial = \n  full    = orders_fixed\n",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:09:35+00:00"
+}

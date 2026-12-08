@@ -1,0 +1,92 @@
+{
+ "file": "practice/ch35.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "ビュー order_lines に読み取り権限を付ける",
+   "expect_error": false,
+   "sql": "GRANT SELECT ON VIEW workspace.bookshop.order_lines TO `account users`;\n",
+   "started_utc": "2026-12-08T06:15:48+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "付いたことを確かめる",
+   "expect_error": false,
+   "sql": "SHOW GRANTS `account users` ON VIEW workspace.bookshop.order_lines;\n",
+   "started_utc": "2026-12-08T06:15:56+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "Principal",
+       "ActionType",
+       "ObjectType",
+       "ObjectKey"
+      ],
+      [
+       "account users",
+       "SELECT",
+       "TABLE",
+       "workspace.bookshop.order_lines"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "外す",
+   "expect_error": false,
+   "sql": "REVOKE SELECT ON VIEW workspace.bookshop.order_lines FROM `account users`;\n",
+   "started_utc": "2026-12-08T06:16:04+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "外れたことを確かめる",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS grants\nFROM workspace.information_schema.table_privileges\nWHERE table_schema = 'bookshop' AND table_name = 'order_lines'\n  AND grantee = 'account users';\n",
+   "started_utc": "2026-12-08T06:16:11+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "grants"
+      ],
+      [
+       "0"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:16:17+00:00"
+}

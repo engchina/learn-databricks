@@ -1,0 +1,62 @@
+{
+ "file": "sql/ch31.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "orders_fixed の保存形式とファイルの数を確かめる",
+   "expect_error": false,
+   "sql": "DESCRIBE DETAIL workspace.bookshop.orders_fixed;\n",
+   "started_utc": "2026-12-08T06:04:40+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "format",
+       "id",
+       "name",
+       "description",
+       "location",
+       "createdAt",
+       "lastModified",
+       "partitionColumns",
+       "clusteringColumns",
+       "numFiles",
+       "sizeInBytes",
+       "properties",
+       "minReaderVersion",
+       "minWriterVersion",
+       "tableFeatures",
+       "statistics",
+       "clusterByAuto"
+      ],
+      [
+       "delta",
+       "128016ba-02a1-433a-84a8-9462d978aa53",
+       "workspace.bookshop.orders_fixed",
+       "null",
+       "",
+       "2026-12-08T05:05:09.341+00:00",
+       "2026-12-08T05:51:44.000+00:00",
+       "[]",
+       "[]",
+       "1",
+       "2936",
+       "{\"delta.parquet.compression.codec\":\"zstd\",\"delta.enableDeletionVectors\":\"true\",\"delta.checkpoint.writeStatsAsStruct\":\"true\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"true\",\"delta.checkpointPolicy\":\"v2\",\"delta.checkpoint.wr...",
+       "3",
+       "7",
+       "[\"appendOnly\",\"checkConstraints\",\"clustering\",\"deletionVectors\",\"domainMetadata\",\"inCommitTimestamp\",\"invariants\",\"rowTracking\",\"v2Checkpoint\"]",
+       "{\"numRowsDeletedByDeletionVectors\":0,\"numDeletionVectors\":0}",
+       "true"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:04:50+00:00"
+}

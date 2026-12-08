@@ -1,0 +1,143 @@
+{
+ "file": "sql/ch32.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "表の説明を書く",
+   "expect_error": false,
+   "sql": "COMMENT ON TABLE workspace.bookshop.orders_fixed\nIS '訂正票を MERGE で反映した注文。日報の正式な数字はこの表から作る';\n",
+   "started_utc": "2026-12-08T06:05:03+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "冊数の列に説明を書く",
+   "expect_error": false,
+   "sql": "ALTER TABLE workspace.bookshop.orders_fixed\nALTER COLUMN qty COMMENT '冊数（1 以上）';\n",
+   "started_utc": "2026-12-08T06:05:10+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "単価の列に説明を書く",
+   "expect_error": false,
+   "sql": "ALTER TABLE workspace.bookshop.orders_fixed\nALTER COLUMN price COMMENT '単価（円、1 以上）';\n",
+   "started_utc": "2026-12-08T06:05:25+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "列の説明を確かめる",
+   "expect_error": false,
+   "sql": "DESCRIBE TABLE workspace.bookshop.orders_fixed;\n",
+   "started_utc": "2026-12-08T06:05:41+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "col_name",
+       "data_type",
+       "comment"
+      ],
+      [
+       "id",
+       "int",
+       "null"
+      ],
+      [
+       "day",
+       "date",
+       "null"
+      ],
+      [
+       "shop",
+       "string",
+       "null"
+      ],
+      [
+       "book",
+       "string",
+       "null"
+      ],
+      [
+       "qty",
+       "int",
+       "冊数（1 以上）"
+      ],
+      [
+       "price",
+       "int",
+       "単価（円、1 以上）"
+      ],
+      [
+       "# Clustering Information",
+       "",
+       ""
+      ],
+      [
+       "# col_name",
+       "data_type",
+       "comment"
+      ]
+     ],
+     "row_count": "8",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "5": {
+   "step": "5",
+   "title": "表の説明を確かめる",
+   "expect_error": false,
+   "sql": "SELECT table_name, comment\nFROM workspace.information_schema.tables\nWHERE table_schema = 'bookshop' AND table_name = 'orders_fixed';\n",
+   "started_utc": "2026-12-08T06:05:47+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "table_name",
+       "comment"
+      ],
+      [
+       "orders_fixed",
+       "訂正票を MERGE で反映した注文。日報の正式な数字はこの表から作る"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:05:53+00:00"
+}

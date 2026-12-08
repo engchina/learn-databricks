@@ -1,0 +1,62 @@
+{
+ "file": "practice/ch31.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "書籍マスターの保存形式とファイルの数",
+   "expect_error": false,
+   "sql": "DESCRIBE DETAIL workspace.bookshop.books;\n",
+   "started_utc": "2026-12-08T06:04:51+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "format",
+       "id",
+       "name",
+       "description",
+       "location",
+       "createdAt",
+       "lastModified",
+       "partitionColumns",
+       "clusteringColumns",
+       "numFiles",
+       "sizeInBytes",
+       "properties",
+       "minReaderVersion",
+       "minWriterVersion",
+       "tableFeatures",
+       "statistics",
+       "clusterByAuto"
+      ],
+      [
+       "delta",
+       "f54f068c-902f-4c8e-841e-510fea9dad42",
+       "workspace.bookshop.books",
+       "書籍マスター",
+       "",
+       "2026-12-08T05:11:16.604+00:00",
+       "2026-12-08T05:11:23.000+00:00",
+       "[]",
+       "[]",
+       "1",
+       "1609",
+       "{\"delta.parquet.compression.codec\":\"zstd\",\"delta.parquet.format.version.afe.internal\":\"2.12.0\",\"delta.enableDeletionVectors\":\"true\",\"delta.checkpoint.writeStatsAsStruct\":\"true\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"tru...",
+       "3",
+       "7",
+       "[\"appendOnly\",\"clustering\",\"deletionVectors\",\"domainMetadata\",\"inCommitTimestamp\",\"invariants\",\"rowTracking\",\"v2Checkpoint\"]",
+       "{\"numRowsDeletedByDeletionVectors\":0,\"numDeletionVectors\":0}",
+       "true"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:05:02+00:00"
+}

@@ -1,0 +1,140 @@
+{
+ "file": "sql/ch35.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "アカウントの全ユーザーに付いている権限の数を数える",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS grants\nFROM workspace.information_schema.table_privileges\nWHERE table_schema = 'bookshop' AND table_name = 'orders_fixed'\n  AND grantee = 'account users';\n",
+   "started_utc": "2026-12-08T06:16:25+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "grants"
+      ],
+      [
+       "0"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "アカウントの全ユーザーに読み取り権限を付ける",
+   "expect_error": false,
+   "sql": "GRANT SELECT ON TABLE workspace.bookshop.orders_fixed TO `account users`;\n",
+   "started_utc": "2026-12-08T06:18:50+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "付けた権限を確かめる",
+   "expect_error": false,
+   "sql": "SHOW GRANTS ON TABLE workspace.bookshop.orders_fixed;\n",
+   "started_utc": "2026-12-08T06:16:40+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "Principal",
+       "ActionType",
+       "ObjectType",
+       "ObjectKey"
+      ],
+      [
+       "account users",
+       "SELECT",
+       "TABLE",
+       "workspace.bookshop.orders_fixed"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "情報スキーマでも数える",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS grants\nFROM workspace.information_schema.table_privileges\nWHERE table_schema = 'bookshop' AND table_name = 'orders_fixed'\n  AND grantee = 'account users';\n",
+   "started_utc": "2026-12-08T06:18:58+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "grants"
+      ],
+      [
+       "1"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "5": {
+   "step": "5",
+   "title": "読み取り権限を外す",
+   "expect_error": false,
+   "sql": "REVOKE SELECT ON TABLE workspace.bookshop.orders_fixed FROM `account users`;\n",
+   "started_utc": "2026-12-08T06:19:42+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "6": {
+   "step": "6",
+   "title": "外れたことを確かめる",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS grants\nFROM workspace.information_schema.table_privileges\nWHERE table_schema = 'bookshop' AND table_name = 'orders_fixed'\n  AND grantee = 'account users';\n",
+   "started_utc": "2026-12-08T06:19:50+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "grants"
+      ],
+      [
+       "0"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:19:57+00:00"
+}

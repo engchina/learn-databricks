@@ -1,0 +1,60 @@
+{
+ "file": "practice/ch36.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "表ごとの列の数",
+   "expect_error": false,
+   "sql": "SELECT table_name, count(*) AS columns\nFROM workspace.information_schema.columns\nWHERE table_schema = 'bookshop'\nGROUP BY table_name\nORDER BY table_name;\n",
+   "started_utc": "2026-12-08T06:09:13+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "table_name",
+       "columns"
+      ],
+      [
+       "books",
+       "3"
+      ],
+      [
+       "daily_sales",
+       "3"
+      ],
+      [
+       "order_lines",
+       "8"
+      ],
+      [
+       "orders",
+       "6"
+      ],
+      [
+       "orders_fixed",
+       "6"
+      ],
+      [
+       "orders_latest",
+       "7"
+      ],
+      [
+       "orders_trial",
+       "6"
+      ],
+      [
+       "orders_work",
+       "6"
+      ]
+     ],
+     "row_count": "8",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:09:20+00:00"
+}

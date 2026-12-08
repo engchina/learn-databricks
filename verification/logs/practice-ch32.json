@@ -1,0 +1,68 @@
+{
+ "file": "practice/ch32.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "店舗の列に説明を書く",
+   "expect_error": false,
+   "sql": "ALTER TABLE workspace.bookshop.orders_fixed\nALTER COLUMN shop COMMENT '店舗（Kanda は神田店、Ueno は上野店）';\n",
+   "started_utc": "2026-12-08T06:05:54+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "列の説明を一覧する",
+   "expect_error": false,
+   "sql": "SELECT column_name, comment\nFROM workspace.information_schema.columns\nWHERE table_schema = 'bookshop' AND table_name = 'orders_fixed'\nORDER BY ordinal_position;\n",
+   "started_utc": "2026-12-08T06:06:02+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "column_name",
+       "comment"
+      ],
+      [
+       "id",
+       "null"
+      ],
+      [
+       "day",
+       "null"
+      ],
+      [
+       "shop",
+       "店舗（Kanda は神田店、Ueno は上野店）"
+      ],
+      [
+       "book",
+       "null"
+      ],
+      [
+       "qty",
+       "冊数（1 以上）"
+      ],
+      [
+       "price",
+       "単価（円、1 以上）"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:06:08+00:00"
+}

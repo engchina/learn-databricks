@@ -1,0 +1,22 @@
+{
+ "file": "practice/ch39.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "結合を含む実行計画",
+   "expect_error": false,
+   "sql": "EXPLAIN\nSELECT b.title, sum(o.qty) AS books\nFROM workspace.bookshop.orders_fixed AS o\nJOIN workspace.bookshop.books AS b\n  ON o.book = b.book\nGROUP BY b.title;\n",
+   "started_utc": "2026-12-08T06:12:10+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- == Initial Plan ==\n   PhotonResultStage\n   +- PhotonColumnarToRow\n      +- PhotonGroupingAgg(keys=[title#34887], functions=[finalmerge_sum(merge sum#34912L) AS sum(qty)#34899L])\n         +- PhotonShuffleExchangeSource false\n            +- PhotonShuffleMapStage ENSURE_REQUIREMENTS, [id=#34225]\n               +- PhotonShuffleExchangeSink hashpartitioning(title#34887, 16)\n                  +- PhotonGroupingAgg(keys=[title#34887], functions=[partial_sum(qty#34893) AS sum#34912L])\n                     +- PhotonProject [qty#34893, title#34887]\n                        +- PhotonBroadcastHashJoin [book#34892], [book#34886], Inner, BuildLeft, false, true, false\n                           :- PhotonShuffleExchangeSource false\n                           :  +- PhotonShuffleMapStage EXECUTOR_BROADCAST, [id=#34213]\n                           :     +- PhotonShuffleExchangeSink SinglePartition\n                           :        +- PhotonScan parquet workspace.bookshop.orders_fixed[book#34892,qty#34893] DataFilters: [isnotnull(book#34892)], DictionaryFilters: [], Format: parquet, Location: PreparedDeltaFileIndex(1 paths)[<保存場所>..., OptionalDataFilters: [], PartitionFilters: [], ReadSchema: struct<book:string,qty:int>, RequiredDataFilters: [isnotnull(book#34892)]\n                           +- PhotonScan parquet workspace.bookshop.books[book#34886,title#34887] DataFilters: [], DictionaryFilters: [], Format: parquet, Location: PreparedDeltaFileIndex(1 paths)[<保存場所>..., OptionalDataFilters: [hashedrelationcontains(book#34886)], PartitionFilters: [], ReadSchema: struct<book:string,title:string>, RequiredDataFilters: []\n\n\n== Photon Explanation ==\nThe query is fully supported by Photon.\n== Optimizer Statistics (table names per statistics state) ==\n  missing = \n  partial = \n  full    = books, orders_fixed\n",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:12:15+00:00"
+}

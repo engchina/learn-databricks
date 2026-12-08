@@ -1,0 +1,265 @@
+{
+ "file": "sql/ch40.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "自分が bookshop に対して実行した SQL を種類ごとに数える",
+   "expect_error": false,
+   "sql": "SELECT statement_type, execution_status, count(*) AS statements\nFROM system.query.history\nWHERE executed_by = current_user()\n  AND statement_text ILIKE '%workspace.bookshop.%'\nGROUP BY ALL\nORDER BY statements DESC, statement_type, execution_status;\n",
+   "started_utc": "2026-12-08T06:26:57+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "statement_type",
+       "execution_status",
+       "statements"
+      ],
+      [
+       "SELECT",
+       "FINISHED",
+       "99"
+      ],
+      [
+       "SHOW",
+       "FINISHED",
+       "24"
+      ],
+      [
+       "DESCRIBE",
+       "FINISHED",
+       "17"
+      ],
+      [
+       "REPLACE",
+       "FINISHED",
+       "12"
+      ],
+      [
+       "GRANT",
+       "FINISHED",
+       "11"
+      ],
+      [
+       "REVOKE",
+       "FINISHED",
+       "11"
+      ],
+      [
+       "MERGE",
+       "FINISHED",
+       "6"
+      ],
+      [
+       "EXPLAIN",
+       "FINISHED",
+       "5"
+      ],
+      [
+       "DROP",
+       "FINISHED",
+       "4"
+      ],
+      [
+       "SET",
+       "FINISHED",
+       "4"
+      ],
+      [
+       "CREATE",
+       "FINISHED",
+       "3"
+      ],
+      [
+       "INSERT",
+       "FAILED",
+       "3"
+      ],
+      [
+       "INSERT",
+       "FINISHED",
+       "3"
+      ],
+      [
+       "null",
+       "FAILED",
+       "2"
+      ],
+      [
+       "ALTER",
+       "FINISHED",
+       "2"
+      ],
+      [
+       "DELETE",
+       "FINISHED",
+       "2"
+      ],
+      [
+       "OTHER",
+       "FINISHED",
+       "2"
+      ],
+      [
+       "SELECT",
+       "FAILED",
+       "1"
+      ],
+      [
+       "UPDATE",
+       "FAILED",
+       "1"
+      ]
+     ],
+     "row_count": "20",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "失敗した SQL のエラーの種類を数える",
+   "expect_error": false,
+   "sql": "SELECT regexp_extract(error_message, '\\\\[([A-Z_.]+)\\\\]', 1) AS error_class,\n       count(*) AS statements\nFROM system.query.history\nWHERE executed_by = current_user()\n  AND execution_status = 'FAILED'\n  AND statement_text ILIKE '%workspace.bookshop.%'\nGROUP BY ALL\nORDER BY statements DESC, error_class;\n",
+   "started_utc": "2026-12-08T06:27:06+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "error_class",
+       "statements"
+      ],
+      [
+       "DELTA_VIOLATE_CONSTRAINT_WITH_VALUES",
+       "3"
+      ],
+      [
+       "PARSE_SYNTAX_ERROR",
+       "2"
+      ],
+      [
+       "CAST_INVALID_INPUT",
+       "1"
+      ],
+      [
+       "DELTA_NOT_NULL_CONSTRAINT_VIOLATED",
+       "1"
+      ]
+     ],
+     "row_count": "4",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "orders_fixed を変更した SQL を時刻の順に並べる",
+   "expect_error": false,
+   "sql": "SELECT start_time, statement_type, execution_status, total_duration_ms\nFROM system.query.history\nWHERE executed_by = current_user()\n  AND statement_type IN ('MERGE', 'UPDATE', 'DELETE', 'INSERT')\n  AND statement_text ILIKE '%workspace.bookshop.orders_fixed%'\nORDER BY start_time;\n",
+   "started_utc": "2026-12-08T06:27:16+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "start_time",
+       "statement_type",
+       "execution_status",
+       "total_duration_ms"
+      ],
+      [
+       "2026-12-08T05:47:40.885+00:00",
+       "MERGE",
+       "FINISHED",
+       "4660"
+      ],
+      [
+       "2026-12-08T05:49:23.002+00:00",
+       "MERGE",
+       "FINISHED",
+       "3086"
+      ],
+      [
+       "2026-12-08T05:49:38.961+00:00",
+       "MERGE",
+       "FINISHED",
+       "2546"
+      ],
+      [
+       "2026-12-08T05:51:03.208+00:00",
+       "MERGE",
+       "FINISHED",
+       "3236"
+      ],
+      [
+       "2026-12-08T05:51:26.314+00:00",
+       "MERGE",
+       "FINISHED",
+       "2735"
+      ],
+      [
+       "2026-12-08T05:51:41.348+00:00",
+       "MERGE",
+       "FINISHED",
+       "2245"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "種類が OTHER と null の SQL の中身を確かめる",
+   "expect_error": false,
+   "sql": "SELECT statement_type, execution_status, left(statement_text, 50) AS head\nFROM system.query.history\nWHERE executed_by = current_user()\n  AND statement_text ILIKE '%workspace.bookshop.%'\n  AND (statement_type = 'OTHER' OR statement_type IS NULL)\nORDER BY start_time;\n",
+   "started_utc": "2026-12-08T06:27:26+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "statement_type",
+       "execution_status",
+       "head"
+      ],
+      [
+       "null",
+       "FAILED",
+       "MERGE INTO workspace.bookshop.orders_fixed AS t US"
+      ],
+      [
+       "OTHER",
+       "FINISHED",
+       "RESTORE TABLE workspace.bookshop.orders_trial TO V"
+      ],
+      [
+       "OTHER",
+       "FINISHED",
+       "RESTORE TABLE workspace.bookshop.orders_trial TO V"
+      ],
+      [
+       "null",
+       "FAILED",
+       "MERGE INTO workspace.bookshop.orders_fixed AS t US"
+      ]
+     ],
+     "row_count": "4",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:27:34+00:00"
+}

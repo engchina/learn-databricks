@@ -35,7 +35,7 @@ EDITOR_URL = os.environ.get('BOOK_EDITOR_URL')
 MASK = os.environ.get('BOOK_MASK')
 EXTRA_MASKS = json.loads(os.environ.get('BOOK_EXTRA_MASKS', '{}'))
 
-GRID_JS = r'''(()=>{
+GRID_JS = r'''(async()=>{
  const res={};
  const err=document.querySelector('[data-testid="error-summary-container"]');
  if(err){res.error=(err.closest('[data-testid^="result-page"]')||err).innerText.split('\n診断エラー')[0];}
@@ -43,15 +43,21 @@ GRID_JS = r'''(()=>{
  res.nav=nav?nav.innerText:null;
  const grid=document.querySelector('[data-testid="datagrid.grid.right"]');
  if(grid&&!res.error){
-   const cells=[...grid.querySelectorAll('[data-row][data-col]')];
+   // 列の多い結果は、画面に入る列しか描かれないので、横に送りながら集める
+   let sc=grid;while(sc&&!(sc.scrollWidth>sc.clientWidth+5))sc=sc.parentElement;
    const rows={};
-   for(const c of cells){const r=+c.dataset.row,k=+c.dataset.col;(rows[r]=rows[r]||{})[k]=(c.querySelector('.dg--header-text')||c).innerText.trim();}
+   const grab=()=>{for(const c of grid.querySelectorAll('[data-row][data-col]')){const r=+c.dataset.row,k=+c.dataset.col;(rows[r]=rows[r]||{})[k]=(c.querySelector('.dg--header-text')||c).innerText.trim();}};
+   const wait=ms=>new Promise(r=>setTimeout(r,ms));
+   if(sc){sc.scrollLeft=0;await wait(300);}
+   grab();
+   while(sc&&sc.scrollLeft+sc.clientWidth<sc.scrollWidth-2){sc.scrollLeft+=Math.floor(sc.clientWidth*0.8);await wait(400);grab();}
+   if(sc){sc.scrollLeft=0;}
    res.rows=Object.keys(rows).map(Number).sort((a,b)=>a-b).map(r=>{const o=rows[r];return Object.keys(o).map(Number).sort((a,b)=>a-b).map(k=>o[k]);});
  }
  const foot=document.querySelector('[data-testid="CommandResultFooterMessages"]');
  if(foot){const m=foot.parentElement.innerText.match(/(\d[\d,]*)行/);res.row_count=m?m[1]:null;}
  const page=document.querySelector('[data-testid^="result-page"]');
- if(!grid&&!res.error&&page){res.text=page.innerText.slice(0,2000);}
+ if(!grid&&!res.error&&page){res.text=page.innerText.slice(0,8000);}
  const st=[...document.querySelectorAll('span,div')].find(e=>/最後の処理が失敗しました/.test(e.textContent)&&e.children.length===0);
  res.failed_banner=!!st;
  return JSON.stringify(res);
@@ -83,7 +89,8 @@ def ev(js):
 SEL = '[data-testid^="result-page"],[data-testid="datagrid.grid.right"],[data-testid="error-summary-container"]'
 SNAP = "[...document.querySelectorAll('%s')].map(e=>e.innerText).join('\\n')" % SEL
 STAMP_JS = "(()=>{document.querySelectorAll('%s').forEach(e=>e.__bookStale=1);window.__bookPrev=%s;return 1})()" % (SEL, SNAP)
-FRESH_JS = "(()=>{const els=[...document.querySelectorAll('%s')];return els.length>0&&(els.some(e=>!e.__bookStale)||%s!==window.__bookPrev)})()" % (SEL, SNAP)
+# 結果欄の中身が前回と違うときだけ「新しい結果」とみなす（要素が描き直されただけでは判断しない）
+FRESH_JS = "(()=>{const els=[...document.querySelectorAll('%s')];return els.length>0&&%s!==window.__bookPrev})()" % (SEL, SNAP)
 
 
 IDLE_JS = "!!document.querySelector('[data-testid=\"notebook-query-run-button-idle\"]')"
@@ -142,7 +149,12 @@ def run(sql, max_wait=900):
     else:
         raise RuntimeError('SQL を入力欄に書き込めません')
     started = datetime.now(timezone.utc).isoformat(timespec='seconds')
-    ev(STAMP_JS)  # 前回の結果に印を付け、新しい結果と取り違えない
+    # 前回の結果を読み違えないよう、結果の欄をいったん閉じてから実行する。
+    # 実行すると欄が開き直り、今回の結果だけが表示される
+    if 'button "下部のパネルを閉じる"' in ab('snapshot', '-i'):
+        ab('find', 'role', 'button', 'click', '--name', '下部のパネルを閉じる')
+        time.sleep(0.5)
+    ev(STAMP_JS)  # 念のため、残っている結果の中身も覚えておく
     ev(WATCH_JS)
     ab('find', 'role', 'button', 'click', '--name', 'クエリーを実行')
     t0 = clicked = time.time()
@@ -157,10 +169,8 @@ def run(sql, max_wait=900):
         if idle():
             seen = ev('window.__bookRunSeen') is True
             idle_since = idle_since or time.time()
-            # 結果欄の表示はボタンより遅れることがあるため、中身が変わるまで待つ。
-            # 前回とまったく同じ結果のときは、8 秒待ってから読み取る
-            # 実行中の表示を一度も見ていないうちは、結果欄が変わっていても読まない
-            # （DDL の直後などに、前の結果が描き直されて新しく見えることがあるため）
+            # 結果欄の表示はボタンより遅れることがあるため、結果が現れるまで待つ。
+            # 実行中の表示を一度も見ていないうちは読まない
             if seen and (ev(FRESH_JS) is True or time.time() - idle_since > 8):
                 break
             if not seen and time.time() - clicked > 10:

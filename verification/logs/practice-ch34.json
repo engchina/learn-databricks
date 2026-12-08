@@ -1,0 +1,56 @@
+{
+ "file": "practice/ch34.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "books を元にして作られた表やビュー",
+   "expect_error": false,
+   "sql": "SELECT DISTINCT target_table_full_name AS target, target_type\nFROM system.access.table_lineage\nWHERE source_table_full_name = 'workspace.bookshop.books'\n  AND target_table_full_name IS NOT NULL\nORDER BY target;\n",
+   "started_utc": "2026-12-08T06:10:51+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "target",
+       "target_type"
+      ],
+      [
+       "workspace.bookshop.order_lines",
+       "VIEW"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "書き込み先のない記録を数える",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS read_only_records\nFROM system.access.table_lineage\nWHERE source_table_full_name = 'workspace.bookshop.books'\n  AND target_table_full_name IS NULL;\n",
+   "started_utc": "2026-12-08T06:24:00+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "read_only_records"
+      ],
+      [
+       "8"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:24:09+00:00"
+}

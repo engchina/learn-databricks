@@ -1,0 +1,142 @@
+{
+ "file": "sql/ch33.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "表にタグを付ける",
+   "expect_error": false,
+   "sql": "ALTER TABLE workspace.bookshop.orders_fixed\nSET TAGS ('bookshop_stage' = 'fixed', 'bookshop_report' = 'daily');\n",
+   "started_utc": "2026-12-08T06:06:09+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "表のタグを確かめる",
+   "expect_error": false,
+   "sql": "SELECT tag_name, tag_value\nFROM workspace.information_schema.table_tags\nWHERE schema_name = 'bookshop' AND table_name = 'orders_fixed'\nORDER BY tag_name;\n",
+   "started_utc": "2026-12-08T06:06:16+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "tag_name",
+       "tag_value"
+      ],
+      [
+       "bookshop_report",
+       "daily"
+      ],
+      [
+       "bookshop_stage",
+       "fixed"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "列にタグを付ける",
+   "expect_error": false,
+   "sql": "ALTER TABLE workspace.bookshop.orders_fixed\nALTER COLUMN shop SET TAGS ('bookshop_kind' = 'store');\n",
+   "started_utc": "2026-12-08T06:06:23+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "列のタグを確かめる",
+   "expect_error": false,
+   "sql": "SELECT column_name, tag_name, tag_value\nFROM workspace.information_schema.column_tags\nWHERE schema_name = 'bookshop' AND table_name = 'orders_fixed';\n",
+   "started_utc": "2026-12-08T06:06:30+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "column_name",
+       "tag_name",
+       "tag_value"
+      ],
+      [
+       "shop",
+       "bookshop_kind",
+       "store"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "5": {
+   "step": "5",
+   "title": "原票の表にも段階のタグを付ける",
+   "expect_error": false,
+   "sql": "ALTER TABLE workspace.bookshop.orders\nSET TAGS ('bookshop_stage' = 'raw');\n",
+   "started_utc": "2026-12-08T06:06:38+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "6": {
+   "step": "6",
+   "title": "タグで表を探す",
+   "expect_error": false,
+   "sql": "SELECT table_name, tag_value AS stage\nFROM workspace.information_schema.table_tags\nWHERE schema_name = 'bookshop' AND tag_name = 'bookshop_stage'\nORDER BY table_name;\n",
+   "started_utc": "2026-12-08T06:06:45+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "table_name",
+       "stage"
+      ],
+      [
+       "orders",
+       "raw"
+      ],
+      [
+       "orders_fixed",
+       "fixed"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:06:51+00:00"
+}

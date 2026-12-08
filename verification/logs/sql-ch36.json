@@ -1,0 +1,141 @@
+{
+ "file": "sql/ch36.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "bookshop の表とビューを一覧する",
+   "expect_error": false,
+   "sql": "SELECT table_name, table_type\nFROM workspace.information_schema.tables\nWHERE table_schema = 'bookshop'\nORDER BY table_name;\n",
+   "started_utc": "2026-12-08T06:08:51+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "table_name",
+       "table_type"
+      ],
+      [
+       "books",
+       "MANAGED"
+      ],
+      [
+       "daily_sales",
+       "VIEW"
+      ],
+      [
+       "order_lines",
+       "VIEW"
+      ],
+      [
+       "orders",
+       "MANAGED"
+      ],
+      [
+       "orders_fixed",
+       "MANAGED"
+      ],
+      [
+       "orders_latest",
+       "VIEW"
+      ],
+      [
+       "orders_trial",
+       "MANAGED"
+      ],
+      [
+       "orders_work",
+       "MANAGED"
+      ]
+     ],
+     "row_count": "8",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "orders_fixed の列を一覧する",
+   "expect_error": false,
+   "sql": "SELECT column_name, data_type, is_nullable\nFROM workspace.information_schema.columns\nWHERE table_schema = 'bookshop' AND table_name = 'orders_fixed'\nORDER BY ordinal_position;\n",
+   "started_utc": "2026-12-08T06:08:59+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "column_name",
+       "data_type",
+       "is_nullable"
+      ],
+      [
+       "id",
+       "INT",
+       "NO"
+      ],
+      [
+       "day",
+       "DATE",
+       "YES"
+      ],
+      [
+       "shop",
+       "STRING",
+       "YES"
+      ],
+      [
+       "book",
+       "STRING",
+       "YES"
+      ],
+      [
+       "qty",
+       "INT",
+       "YES"
+      ],
+      [
+       "price",
+       "INT",
+       "YES"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "bookshop のボリュームを一覧する",
+   "expect_error": false,
+   "sql": "SELECT volume_name, volume_type, comment\nFROM workspace.information_schema.volumes\nWHERE volume_schema = 'bookshop';\n",
+   "started_utc": "2026-12-08T06:09:06+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "volume_name",
+       "volume_type",
+       "comment"
+      ],
+      [
+       "raw",
+       "MANAGED",
+       "null"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T06:09:12+00:00"
+}
