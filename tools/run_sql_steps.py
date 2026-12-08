@@ -123,7 +123,43 @@ def set_sql(sql):
 
 
 def squash(t):
-    return re.sub(r'\s+', '', t)
+    return re.sub(r'\s+', '', t or '')
+
+
+def sent_commands():
+    """ページがサーバーに送った SQL を、送った順に返す。
+
+    エディタは、本文を変えると updateCmd で本文をサーバーに保存し、
+    実行ボタンでは runCmd で実行する本文（newCommandText）を送る。
+    画面に表示された本文ではなく、ここで実際に送られた本文を確かめる。
+    リクエストのヘッダーは読まない。
+    """
+    out = ab('--json', 'network', 'requests', '--method', 'POST', '--filter', '/command/')
+    try:
+        reqs = json.loads(out)['data']['requests']
+    except Exception:
+        return []
+    sent = []
+    for r in reqs:
+        try:
+            body = json.loads(r.get('postData') or '')
+        except Exception:
+            continue
+        if body.get('@method') == 'updateCmd':
+            sent.append(('update', (body.get('changes') or {}).get('command')))
+        elif body.get('@method') == 'runCmd':
+            sent.append(('run', body.get('newCommandText')))
+    return sent
+
+
+def wait_synced(sql, timeout=6):
+    """入力した本文が updateCmd でサーバーに届いたかを待つ。"""
+    end = time.time() + timeout
+    while time.time() < end:
+        if any(kind == 'update' and squash(text) == squash(sql) for kind, text in sent_commands()):
+            return True
+        time.sleep(0.5)
+    return False
 
 
 _first_run = True
@@ -148,14 +184,26 @@ def run(sql, max_wait=900):
                 break
             time.sleep(1)
         time.sleep(3)
-    for attempt in range(4):
+    # ページを開いた直後は、エディタがまだ本文の変更を受け取っていないことがある。
+    # そのときは画面の本文だけが変わり、少し後で保存済みの本文（前回の SQL）に戻され、
+    # 実行ボタンでは前回の SQL が実行される（2026-12-08 に、第 58 章の後片付けで実際に起きた）。
+    # そこで、入力した本文が updateCmd でサーバーに届いたことを確かめてから実行する。
+    already = squash(ev(EDITOR_TEXT_JS)) == squash(sql)  # 同じ本文なら updateCmd は送られない
+    ab('network', 'requests', '--clear')
+    for attempt in range(5):
         set_sql(sql)
-        time.sleep(1 + attempt * 2)
+        time.sleep(1 + attempt)
         shown = squash(ev(EDITOR_TEXT_JS))
-        if shown.startswith(squash(sql)[:200]):
+        if shown.startswith(squash(sql)[:200]) and (already or wait_synced(sql)):
             break
+        print('  (エディタが入力を受け取っていないので、入れ直します)')
+        time.sleep(2)
     else:
-        raise RuntimeError('SQL を入力欄に書き込めません')
+        raise RuntimeError('SQL を入力欄に書き込めません（サーバーに本文が届きません）')
+    time.sleep(1)
+    if not squash(ev(EDITOR_TEXT_JS)).startswith(squash(sql)[:200]):  # 押す直前にもう一度確かめる
+        raise RuntimeError('実行の直前に、入力欄の本文が別の本文に戻りました')
+    ab('network', 'requests', '--clear')
     started = datetime.now(timezone.utc).isoformat(timespec='seconds')
     # 前回の結果を読み違えないよう、結果の欄をいったん閉じてから実行する。
     # 実行すると欄が開き直り、今回の結果だけが表示される
@@ -203,6 +251,15 @@ def run(sql, max_wait=900):
             idle_since = None
         if time.time() - t0 > max_wait:
             raise TimeoutError('クエリーが終わりません')
+    # 実際に実行された本文が、この手順の SQL と同じかを確かめる。
+    # 違えば、記録を残さずに止める（UPDATE などは、すでに実行されているので知らせる）
+    ran = [text for kind, text in sent_commands() if kind == 'run']
+    if not ran:
+        raise RuntimeError('実行のリクエスト（runCmd）が見つかりません')
+    wrong = [text for text in ran if squash(text) != squash(sql)]
+    if wrong:
+        raise RuntimeError('入力した SQL ではなく、別の本文が実行されました。'
+                           '表の中身を確かめてください。実行された本文：\n' + wrong[0])
     time.sleep(1.5)
     first = ev(GRID_JS)
     # 描画の途中や、一瞬だけ前の結果が見えている状態を読まないよう、
