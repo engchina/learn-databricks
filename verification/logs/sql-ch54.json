@@ -1,0 +1,102 @@
+{
+ "file": "sql/ch54.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "原票の表と、帳簿に入れた表の行数を比べる",
+   "expect_error": false,
+   "sql": "SELECT 'orders_raw' AS table_name, count(*) AS rows_in FROM workspace.bookshop_flow.orders_raw\nUNION ALL\nSELECT 'orders_clean', count(*) FROM workspace.bookshop_flow.orders_clean;\n",
+   "started_utc": "2026-12-08T07:54:48+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "table_name",
+       "rows_in"
+      ],
+      [
+       "orders_raw",
+       "7"
+      ],
+      [
+       "orders_clean",
+       "6"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "店舗ごとの売上が変わっていないことを確かめる",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.shop_sales ORDER BY shop;\n",
+   "started_utc": "2026-12-08T07:54:59+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "3500"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "エクスペクテーションを通す前の orders_raw で、店舗ごとに数える",
+   "expect_error": false,
+   "sql": "SELECT shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_raw\nGROUP BY shop\nORDER BY shop;\n",
+   "started_utc": "2026-12-08T07:56:15+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "4",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "3500"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T07:56:21+00:00"
+}

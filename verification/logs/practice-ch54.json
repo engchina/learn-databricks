@@ -1,0 +1,44 @@
+{
+ "file": "practice/ch54.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "orders_raw にあって orders_clean にない行を探す",
+   "expect_error": false,
+   "sql": "SELECT r.*\nFROM workspace.bookshop_flow.orders_raw AS r\nLEFT ANTI JOIN workspace.bookshop_flow.orders_clean AS c\n  ON r.id = c.id AND r.rev = c.rev;\n",
+   "started_utc": "2026-12-08T07:55:10+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price",
+       "rev",
+       "source_file"
+      ],
+      [
+       "107",
+       "2026-04-04",
+       "Kanda",
+       "B",
+       "1",
+       "null",
+       "1",
+       "orders_2026-04-04.csv"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T07:55:16+00:00"
+}

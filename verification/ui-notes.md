@@ -178,3 +178,13 @@ SQL の実行結果は `verification/logs/*.json` に自動で記録していま
 - 16:47　「パイプラインを実行」。約 15 秒で終わり、orders_raw 3s 出力 -、shop_sales 3s 出力 2、インクリメンタライゼーション「フルリコンピュート」（図 53-3）。パイプライングラフはソース → orders_raw → shop_sales（マテリアライズドビュー、出力レコード：2）（図 53-4）。
 - 16:48　SQL エディタで sql/ch53.sql。手順 1：Kanda 3 / 7800、Ueno 3 / 3500（図 53-5）。手順 2（INSERT）は [EXPECT_TABLE_NOT_VIEW.NO_ALTERNATIVE] 'INSERT' expects a table but `workspace`.`bookshop_flow`.`shop_sales` is a view.（図 53-6）。手順 3 は手順 1 と同じ。
 - 16:49　章末の練習：day_sales.sql を足した。最初の「パイプラインを実行」のクリックは実行が始まらず（停止ボタンが出なかった）、もう一度押すと始まった。約 15 秒で終わり、day_sales 3s 出力 3「フルリコンピュート」、orders_raw 2s 出力 -、shop_sales 1s 出力 2「変更なし」。グラフは orders_raw から day_sales と shop_sales に分かれた（図 53-7）。SQL エディタで day_sales は 3200 / 3900 / 4200（図 53-8）。
+
+## 第54章（2026-12-08）
+
+- 16:52　ノートブックにセル 3 を足して実行。「Wrote 53 bytes.」と 4 ファイル（orders_2026-04-04.csv は 53 バイト）（図 54-1）。
+- 16:53　パイプラインで shop_sales.sql と day_sales.sql の FROM を orders_clean に書き換え、「＋」→「変換」で orders_clean.sql を足して定義を書いた（図 54-2）。
+- 16:54　「パイプラインを実行」。約 25 秒で終わった。day_sales 2s 出力 3「フルリコンピュート」、orders_clean 4s 出力 6、エクスペクテーションの欄「1件が成功 | 1件が未達…」、orders_raw 4s 出力 1、shop_sales 2s 出力 2「フルリコンピュート」（図 54-3）。
+- 16:55　エクスペクテーションの欄を押すと右に orders_clean（workspace.bookshop_flow）の欄。タブ「エクスペクテーション」「フロー」。書込済み 85.7%（6）、削除 14.3%（1）。「失敗のみ」では price_present（DROP、14.3%、失敗レコード 1）。「すべて」で qty_positive（ALLOW、0%、0）も表示（図 54-4）。
+- 16:55　パイプライングラフ：ソース → orders_raw（出力 1）→ orders_clean（出力 6、右下に削除 1 の印）→ day_sales（3）と shop_sales（2）（図 54-5）。
+- 16:56　SQL エディタで sql/ch54.sql。手順 1：orders_raw 7、orders_clean 6（図 54-6）。手順 2：Kanda 3 / 7800、Ueno 3 / 3500（図 54-7）。手順 3（orders_raw を店舗ごと）：Kanda 4 / 7800、Ueno 3 / 3500。
+- 16:57　章末の練習（LEFT ANTI JOIN）：107、2026-04-04、Kanda、B、1、null、1、orders_2026-04-04.csv（図 54-8）。

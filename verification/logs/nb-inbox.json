@@ -70,7 +70,54 @@
    ],
    "errored": false,
    "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "単価が抜けた4月4日の原票を届ける（第54章）",
+   "expect_error": false,
+   "sql": "inbox = \"/Volumes/workspace/bookshop_flow/inbox\"\ndbutils.fs.put(f\"{inbox}/orders_2026-04-04.csv\", \"\"\"id,day,shop,book,qty,price\n107,2026-04-04,Kanda,B,1,\n\"\"\", overwrite=True)\ndisplay(dbutils.fs.ls(inbox))\n",
+   "started_utc": "2026-12-08T07:52:20+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "path",
+       "name",
+       "size",
+       "modificationTime"
+      ],
+      [
+       "dbfs:/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-01.csv",
+       "orders_2026-04-01.csv",
+       "85",
+       "1796714953000"
+      ],
+      [
+       "dbfs:/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-02.csv",
+       "orders_2026-04-02.csv",
+       "85",
+       "1796715684000"
+      ],
+      [
+       "dbfs:/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-03.csv",
+       "orders_2026-04-03.csv",
+       "86",
+       "1796715684000"
+      ],
+      [
+       "dbfs:/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-04.csv",
+       "orders_2026-04-04.csv",
+       "53",
+       "1796716345000"
+      ]
+     ],
+     "row_count": "4",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
   }
  },
- "updated_utc": "2026-12-08T07:41:31+00:00"
+ "updated_utc": "2026-12-08T07:52:34+00:00"
 }
