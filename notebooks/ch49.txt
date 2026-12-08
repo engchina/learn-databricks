@@ -1,0 +1,53 @@
+# @cell 15 営業日と店舗ごとの集計をテーブルに保存する
+report = (
+    df.groupBy("day", "shop")
+      .agg(F.count("*").alias("orders"),
+           F.sum(F.col("qty") * F.col("price")).alias("yen"))
+)
+report.write.mode("overwrite").saveAsTable("workspace.bookshop.daily_report")
+print("保存した行数:", spark.table("workspace.bookshop.daily_report").count())
+# @cell 16 保存したテーブルを SQL で読む
+%sql
+SELECT * FROM workspace.bookshop.daily_report
+ORDER BY day, shop;
+# @cell 17 件数と合計を検算する
+%sql
+SELECT sum(orders) AS orders, sum(yen) AS yen, count(*) AS report_rows
+FROM workspace.bookshop.daily_report;
+# @cell 15b 保存のセルをもう一度実行する
+report = (
+    df.groupBy("day", "shop")
+      .agg(F.count("*").alias("orders"),
+           F.sum(F.col("qty") * F.col("price")).alias("yen"))
+)
+report.write.mode("overwrite").saveAsTable("workspace.bookshop.daily_report")
+print("保存した行数:", spark.table("workspace.bookshop.daily_report").count())
+# @cell 17b もう一度検算する
+%sql
+SELECT sum(orders) AS orders, sum(yen) AS yen, count(*) AS report_rows
+FROM workspace.bookshop.daily_report;
+# @cell 18 （よくある間違い）append で保存する
+report.write.mode("append").saveAsTable("workspace.bookshop.daily_report")
+print("保存した行数:", spark.table("workspace.bookshop.daily_report").count())
+# @cell 17c append の後で検算する
+%sql
+SELECT sum(orders) AS orders, sum(yen) AS yen, count(*) AS report_rows
+FROM workspace.bookshop.daily_report;
+# @cell 15c overwrite で保存し直す
+report = (
+    df.groupBy("day", "shop")
+      .agg(F.count("*").alias("orders"),
+           F.sum(F.col("qty") * F.col("price")).alias("yen"))
+)
+report.write.mode("overwrite").saveAsTable("workspace.bookshop.daily_report")
+print("保存した行数:", spark.table("workspace.bookshop.daily_report").count())
+# @cell 17d 保存し直した後で検算する
+%sql
+SELECT sum(orders) AS orders, sum(yen) AS yen, count(*) AS report_rows
+FROM workspace.bookshop.daily_report;
+# @cell 19 （章末の練習）書名ごとの冊数をテーブルに保存する
+by_book.write.mode("overwrite").saveAsTable("workspace.bookshop.book_qty")
+# @cell 20 （章末の練習）保存したテーブルを検算する
+%sql
+SELECT count(*) AS book_rows, sum(books) AS books
+FROM workspace.bookshop.book_qty;

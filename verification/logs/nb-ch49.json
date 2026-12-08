@@ -1,0 +1,273 @@
+{
+ "file": "notebooks/ch49.txt",
+ "steps": {
+  "15": {
+   "step": "15",
+   "title": "営業日と店舗ごとの集計をテーブルに保存する",
+   "expect_error": false,
+   "sql": "report = (\n    df.groupBy(\"day\", \"shop\")\n      .agg(F.count(\"*\").alias(\"orders\"),\n           F.sum(F.col(\"qty\") * F.col(\"price\")).alias(\"yen\"))\n)\nreport.write.mode(\"overwrite\").saveAsTable(\"workspace.bookshop.daily_report\")\nprint(\"保存した行数:\", spark.table(\"workspace.bookshop.daily_report\").count())\n",
+   "started_utc": "2026-12-08T07:15:36+00:00",
+   "pages": [
+    {
+     "text": "report:pyspark.sql.connect.dataframe.DataFrame = [day: date, shop: string ... 他に2件のフィールドあり]\n保存した行数: 6\n",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "16": {
+   "step": "16",
+   "title": "保存したテーブルを SQL で読む",
+   "expect_error": false,
+   "sql": "%sql\nSELECT * FROM workspace.bookshop.daily_report\nORDER BY day, shop;\n",
+   "started_utc": "2026-12-08T07:15:53+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "day",
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "2026-04-01",
+       "Kanda",
+       "1",
+       "2400"
+      ],
+      [
+       "2026-04-01",
+       "Ueno",
+       "1",
+       "1600"
+      ],
+      [
+       "2026-04-02",
+       "Kanda",
+       "1",
+       "2400"
+      ],
+      [
+       "2026-04-02",
+       "Ueno",
+       "1",
+       "1500"
+      ],
+      [
+       "2026-04-03",
+       "Kanda",
+       "1",
+       "3000"
+      ],
+      [
+       "2026-04-03",
+       "Ueno",
+       "1",
+       "1200"
+      ]
+     ],
+     "row_count": "6",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "17": {
+   "step": "17",
+   "title": "件数と合計を検算する",
+   "expect_error": false,
+   "sql": "%sql\nSELECT sum(orders) AS orders, sum(yen) AS yen, count(*) AS report_rows\nFROM workspace.bookshop.daily_report;\n",
+   "started_utc": "2026-12-08T07:16:03+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "orders",
+       "yen",
+       "report_rows"
+      ],
+      [
+       "6",
+       "12100",
+       "6"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "15b": {
+   "step": "15b",
+   "title": "保存のセルをもう一度実行する",
+   "expect_error": false,
+   "sql": "report = (\n    df.groupBy(\"day\", \"shop\")\n      .agg(F.count(\"*\").alias(\"orders\"),\n           F.sum(F.col(\"qty\") * F.col(\"price\")).alias(\"yen\"))\n)\nreport.write.mode(\"overwrite\").saveAsTable(\"workspace.bookshop.daily_report\")\nprint(\"保存した行数:\", spark.table(\"workspace.bookshop.daily_report\").count())\n",
+   "started_utc": "2026-12-08T07:16:13+00:00",
+   "pages": [
+    {
+     "text": "report:pyspark.sql.connect.dataframe.DataFrame = [day: date, shop: string ... 他に2件のフィールドあり]\n保存した行数: 6\n",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "17b": {
+   "step": "17b",
+   "title": "もう一度検算する",
+   "expect_error": false,
+   "sql": "%sql\nSELECT sum(orders) AS orders, sum(yen) AS yen, count(*) AS report_rows\nFROM workspace.bookshop.daily_report;\n",
+   "started_utc": "2026-12-08T07:16:24+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "orders",
+       "yen",
+       "report_rows"
+      ],
+      [
+       "6",
+       "12100",
+       "6"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "18": {
+   "step": "18",
+   "title": "（よくある間違い）append で保存する",
+   "expect_error": false,
+   "sql": "report.write.mode(\"append\").saveAsTable(\"workspace.bookshop.daily_report\")\nprint(\"保存した行数:\", spark.table(\"workspace.bookshop.daily_report\").count())\n",
+   "started_utc": "2026-12-08T07:16:50+00:00",
+   "pages": [
+    {
+     "text": "保存した行数: 12\n",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "17c": {
+   "step": "17c",
+   "title": "append の後で検算する",
+   "expect_error": false,
+   "sql": "%sql\nSELECT sum(orders) AS orders, sum(yen) AS yen, count(*) AS report_rows\nFROM workspace.bookshop.daily_report;\n",
+   "started_utc": "2026-12-08T07:16:59+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "orders",
+       "yen",
+       "report_rows"
+      ],
+      [
+       "12",
+       "24200",
+       "12"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "15c": {
+   "step": "15c",
+   "title": "overwrite で保存し直す",
+   "expect_error": false,
+   "sql": "report = (\n    df.groupBy(\"day\", \"shop\")\n      .agg(F.count(\"*\").alias(\"orders\"),\n           F.sum(F.col(\"qty\") * F.col(\"price\")).alias(\"yen\"))\n)\nreport.write.mode(\"overwrite\").saveAsTable(\"workspace.bookshop.daily_report\")\nprint(\"保存した行数:\", spark.table(\"workspace.bookshop.daily_report\").count())\n",
+   "started_utc": "2026-12-08T07:17:13+00:00",
+   "pages": [
+    {
+     "text": "report:pyspark.sql.connect.dataframe.DataFrame = [day: date, shop: string ... 他に2件のフィールドあり]\n保存した行数: 6\n",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "17d": {
+   "step": "17d",
+   "title": "保存し直した後で検算する",
+   "expect_error": false,
+   "sql": "%sql\nSELECT sum(orders) AS orders, sum(yen) AS yen, count(*) AS report_rows\nFROM workspace.bookshop.daily_report;\n",
+   "started_utc": "2026-12-08T07:17:24+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "orders",
+       "yen",
+       "report_rows"
+      ],
+      [
+       "6",
+       "12100",
+       "6"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "19": {
+   "step": "19",
+   "title": "（章末の練習）書名ごとの冊数をテーブルに保存する",
+   "expect_error": false,
+   "sql": "by_book.write.mode(\"overwrite\").saveAsTable(\"workspace.bookshop.book_qty\")\n",
+   "started_utc": "2026-12-08T07:17:40+00:00",
+   "pages": [
+    {
+     "text": "",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "20": {
+   "step": "20",
+   "title": "（章末の練習）保存したテーブルを検算する",
+   "expect_error": false,
+   "sql": "%sql\nSELECT count(*) AS book_rows, sum(books) AS books\nFROM workspace.bookshop.book_qty;\n",
+   "started_utc": "2026-12-08T07:17:52+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "book_rows",
+       "books"
+      ],
+      [
+       "3",
+       "11"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T07:17:59+00:00"
+}
