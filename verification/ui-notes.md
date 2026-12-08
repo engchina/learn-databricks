@@ -196,3 +196,12 @@ SQL の実行結果は `verification/logs/*.json` に自動で記録していま
 - 16:59　「パイプラインを実行」。約 30 秒で終わった。テーブルの欄の見出しは「名前 | 期間 | 出力レコード | アップサートされたレコード | エクスペクテーション | 削除されたレコード | インクリメンタリゼーション」。day_sales 出力 3「フルリコンピュート」、orders_clean 出力 1「2件が成功」、orders_current 7s アップサート 6、削除 0、orders_raw 出力 1（図 55-3）。グラフは ソース → orders_raw → orders_clean → orders_current → day_sales / shop_sales（図 55-4）。
 - 17:00　SQL エディタで sql/ch55.sql。手順 1：orders_clean の 102 は rev 1（qty 1、orders_2026-04-01.csv）と rev 2（qty 2、orders_2026-04-01_rev2.csv）（図 55-5）。手順 2：orders_current 6 行、102 は qty 2 rev 2（図 55-6）。手順 3：Kanda 3 / 7800、Ueno 3 / 4300。手順 4：6 / 12100（図 55-7）。手順 5：orders_clean の合計は 7 / 12900。
 - 17:01　章末の練習：day_sales は 04-01 2 / 4000、04-02 2 / 3900、04-03 2 / 4200（図 55-8）。
+
+## 第56章（2026-12-08）
+
+- 17:02　受信箱に何も足さずに「パイプラインを実行」。約 20 秒で終わった。day_sales 1s 出力 3「変更なし」、orders_clean 1s 出力 -（エクスペクテーションの欄は「2件が成功」）、orders_current 1s -、orders_raw 2s -（図 56-1）。
+- 17:03　sql/ch56.sql 手順 1：orders_current 6 / 12100、shop_sales Kanda 3 / 7800、Ueno 3 / 4300。手順 2：orders_raw の最新の版は 6（07:58:25 UTC、STREAMING UPDATE 1）で、この実行による新しい版はなかった（図 56-2）。
+- 17:03　∨ →「テーブル完全に更新してパイプラインを実行」で「フルリフレッシュ」の確認（「フルリフレッシュを実行すると、このパイプラインのすべてのテーブルがトランケートされ、最初から再計算されます。この操作により、べき等性のないソースではデータが失われる可能性があります。…」、ボタン「キャンセル」「フルリフレッシュを開始」）（図 56-3）。「フルリフレッシュを開始」。
+- 17:04　約 30 秒で終わった。一番下は「すべてをフルリフレッシュ」。day_sales 出力 3「フルリコンピュート」、orders_clean 出力 7（エクスペクテーション「1件が成功 | 1件が…」）、orders_current アップサート 6 削除 0、orders_raw 出力 8、shop_sales 出力 2「フルリコンピュート」（図 56-4）。
+- 17:05　手順 3：6 / 12100、Kanda 7800、Ueno 4300（図 56-5）。手順 4：版 7 DLT REFRESH（08:03:20）、版 8 SET TBLPROPERTIES、版 9 DLT SETUP、版 10 STREAMING UPDATE 8（08:03:29）（図 56-6）。
+- 17:06　章末の練習：orders_raw 8、orders_clean 7、orders_current 6（最初は ORDER BY なしで実行し、行の順が orders_current、orders_raw、orders_clean になったため、ORDER BY rows_in DESC を足して実行し直した）（図 56-7）。

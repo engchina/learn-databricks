@@ -1,0 +1,190 @@
+{
+ "file": "sql/ch56.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "帳簿と日報の検算（件数、合計、店舗ごと）",
+   "expect_error": false,
+   "sql": "SELECT 'orders_current' AS what, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_current\nUNION ALL\nSELECT concat('shop_sales ', shop), orders, yen\nFROM workspace.bookshop_flow.shop_sales;\n",
+   "started_utc": "2026-12-08T08:02:35+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "what",
+       "orders",
+       "yen"
+      ],
+      [
+       "orders_current",
+       "6",
+       "12100"
+      ],
+      [
+       "shop_sales Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "shop_sales Ueno",
+       "3",
+       "4300"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "orders_raw の書き込みの履歴（新しい順に 5 件）",
+   "expect_error": false,
+   "sql": "SELECT version, timestamp, operation, operationMetrics['numOutputRows'] AS output_rows\nFROM (DESCRIBE HISTORY workspace.bookshop_flow.orders_raw)\nORDER BY version DESC\nLIMIT 5;\n",
+   "started_utc": "2026-12-08T08:02:42+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "version",
+       "timestamp",
+       "operation",
+       "output_rows"
+      ],
+      [
+       "6",
+       "2026-12-08T07:58:25.000+00:00",
+       "STREAMING UPDATE",
+       "1"
+      ],
+      [
+       "5",
+       "2026-12-08T07:53:43.000+00:00",
+       "STREAMING UPDATE",
+       "1"
+      ],
+      [
+       "4",
+       "2026-12-08T07:42:10.000+00:00",
+       "STREAMING UPDATE",
+       "0"
+      ],
+      [
+       "3",
+       "2026-12-08T07:42:09.000+00:00",
+       "STREAMING UPDATE",
+       "4"
+      ],
+      [
+       "2",
+       "2026-12-08T07:34:43.000+00:00",
+       "STREAMING UPDATE",
+       "2"
+      ]
+     ],
+     "row_count": "5",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "完全に更新した後の検算（手順 1 と同じ SQL）",
+   "expect_error": false,
+   "sql": "SELECT 'orders_current' AS what, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_current\nUNION ALL\nSELECT concat('shop_sales ', shop), orders, yen\nFROM workspace.bookshop_flow.shop_sales;\n",
+   "started_utc": "2026-12-08T08:04:17+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "what",
+       "orders",
+       "yen"
+      ],
+      [
+       "orders_current",
+       "6",
+       "12100"
+      ],
+      [
+       "shop_sales Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "shop_sales Ueno",
+       "3",
+       "4300"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "完全に更新した後の orders_raw の履歴（手順 2 と同じ SQL）",
+   "expect_error": false,
+   "sql": "SELECT version, timestamp, operation, operationMetrics['numOutputRows'] AS output_rows\nFROM (DESCRIBE HISTORY workspace.bookshop_flow.orders_raw)\nORDER BY version DESC\nLIMIT 5;\n",
+   "started_utc": "2026-12-08T08:04:29+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "version",
+       "timestamp",
+       "operation",
+       "output_rows"
+      ],
+      [
+       "10",
+       "2026-12-08T08:03:29.000+00:00",
+       "STREAMING UPDATE",
+       "8"
+      ],
+      [
+       "9",
+       "2026-12-08T08:03:23.000+00:00",
+       "DLT SETUP",
+       "null"
+      ],
+      [
+       "8",
+       "2026-12-08T08:03:21.000+00:00",
+       "SET TBLPROPERTIES",
+       "null"
+      ],
+      [
+       "7",
+       "2026-12-08T08:03:20.000+00:00",
+       "DLT REFRESH",
+       "null"
+      ],
+      [
+       "6",
+       "2026-12-08T07:58:25.000+00:00",
+       "STREAMING UPDATE",
+       "1"
+      ]
+     ],
+     "row_count": "5",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:04:35+00:00"
+}

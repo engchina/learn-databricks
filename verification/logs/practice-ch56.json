@@ -1,0 +1,40 @@
+{
+ "file": "practice/ch56.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "フルリフレッシュの後の、各表の行数",
+   "expect_error": false,
+   "sql": "SELECT 'orders_raw' AS table_name, count(*) AS rows_in FROM workspace.bookshop_flow.orders_raw\nUNION ALL SELECT 'orders_clean', count(*) FROM workspace.bookshop_flow.orders_clean\nUNION ALL SELECT 'orders_current', count(*) FROM workspace.bookshop_flow.orders_current\nORDER BY rows_in DESC;\n",
+   "started_utc": "2026-12-08T08:05:08+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "table_name",
+       "rows_in"
+      ],
+      [
+       "orders_raw",
+       "8"
+      ],
+      [
+       "orders_clean",
+       "7"
+      ],
+      [
+       "orders_current",
+       "6"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:05:14+00:00"
+}
