@@ -1,0 +1,84 @@
+{
+ "file": "verification/retry/ch58.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "実験の準備：閉店報告の上野店を 4,500 円にして、検算が失敗する状態にする",
+   "expect_error": false,
+   "sql": "UPDATE workspace.bookshop_flow.closing SET yen = 4500 WHERE shop = 'Ueno';\n",
+   "started_utc": "2026-12-08T08:55:55+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "num_affected_rows"
+      ],
+      [
+       "1"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "実験の後片付け：閉店報告の上野店を 4,300 円に戻す",
+   "expect_error": false,
+   "sql": "UPDATE workspace.bookshop_flow.closing SET yen = 4300 WHERE shop = 'Ueno';\n",
+   "started_utc": "2026-12-08T09:05:22+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "num_affected_rows"
+      ],
+      [
+       "1"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "閉店報告が元に戻ったことを確かめる",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.closing ORDER BY shop;\n",
+   "started_utc": "2026-12-08T09:05:31+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "4300"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T09:05:37+00:00"
+}

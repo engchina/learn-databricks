@@ -223,8 +223,8 @@ SQL の実行結果は `verification/logs/*.json` に自動で記録していま
 - 17:14　ジョブ「書店の日報ジョブ」で「今すぐ実行」。17:16 に「失敗」、期間 1m 33s（一覧）／1m 32s（ランの画面）、エラーコード RunExecutionError（欄では「RunExecution…」）。上のグラフの右端の棒は赤い斜線、check_report の四角が赤（図 58-1）。
 - 17:16　ランの画面「書店の日報ジョブの実行」：run_pipeline 成功 1m 2s、check_report 失敗 10s・2回試行。右上に「ジョブ実行結果を削除」「ジョブ実行の修復」。メトリクス クエリー数 11、読込行 16、書き込まれた行 0（図 58-2）。
 - 17:16　check_report を押すと「check_reportの実行」、選択欄は「Retry: 1th (最新) · 失敗」。赤い欄に「[USER_RAISED_EXCEPTION] 閉店報告と日報が合わない店舗があります: Ueno SQLSTATE: P0001」、ボタン「診断エラー」「エラーを強調表示」。セル 1 の表：Kanda 7800 / 7800 / true、Ueno 4500 / 4300 / false。右の詳細：起動方法「再試行スケジューラにより」、期間 10s、右上に「タスクを編集」「タスクを修復」（図 58-3）。選択欄を開くと「Original · 失敗」「Retry: 1th (最新) · 失敗」（図 58-4）。
-- 17:17　sql/ch58.sql 手順 3：orders_raw の Ueno は 102 rev1 800、102 rev2 1600、104 1500、106 1200（図 58-6）。章末の練習 practice/ch58.sql：orders_current の Ueno 明細 102 1600、104 1500、106 1200、合計 3 / 4300（図 58-7）。
-- 17:2x　ジョブの「タスク」タブで check_report を選び、設定の欄を下まで動かすと「再試行：即時, 最大3回 x (4回の合計試行回数), includes serverless auto-optimization retries」（図 58-5）。本書では再試行の設定を変えていない。実際の試行は 2 回で止まった理由は確かめていない。設定は変更せず、「タスクを保存」も押していない。
+- 17:17　sql/ch58.sql 手順 3：orders_raw の Ueno は 102 rev1 800、102 rev2 1600、104 1500、106 1200（図 58-8）。章末の練習 practice/ch58.sql：orders_current の Ueno 明細 102 1600、104 1500、106 1200、合計 3 / 4300（図 58-9）。
+- 17:2x　ジョブの「タスク」タブで check_report を選び、設定の欄を下まで動かすと「再試行：即時, 最大3回 x (4回の合計試行回数), includes serverless auto-optimization retries」（図 58-5）。本書では再試行の設定を変えていない。このときは設定を変更せず、「タスクを保存」も押していない。試行の回数については、第 60 章の後に調べた（下の「第58章 再試行の回数の調べ」）。
 
 ## 第59章（2026-12-08）
 
@@ -253,3 +253,19 @@ SQL の実行結果は `verification/logs/*.json` に自動で記録していま
 
 - 17:5x　パイプラインの「テーブル」の欄の列名を画面の文字で確かめると「インクリメンタリゼーション」だった（第 53 章のメモの「インクリメンタライゼーション」は書き誤りだったので直した）。
 - 17:5x　sql/ch59.sql の手順 3 に operationParameters['auto'] の列を足して実行し直した。版 3 と版 5 の OPTIMIZE は auto が true、ほかの版は null（図 59-1 を撮り直した）。
+
+## 第58章 再試行の回数の調べ（2026-12-08、第 60 章の後）
+
+第 58 章の check_report が「最大3回」の表示なのに 2 回の試行で止まった理由を調べた。本文の手順ではないので、読者は行わない。
+
+- 17:5x　ジョブの「タスク」タブ → check_report → 「再試行」の鉛筆。画面「再試行ポリシー」：説明「失敗したジョブは次のポリシーに基づき、何度も再試行されます。…サーバーレスでは自動最適化が再試行に影響する可能性があります。再試行をすべて無効にするには、自動最適化をオフにします。」、最大再試行回数「再試行なし」、その後待機 0 時間、「タイムアウト時に再試行」は外れている、「サーバーレス自動最適化を有効化（最大3回の再試行を含む）」に印（図 58-6）。「コードで表示」の YAML の check_report には、再試行に関する項目（max_retries など）はなかった。ジョブの performance_target は PERFORMANCE_OPTIMIZED。
+- 17:55　verification/retry/ch58.sql 手順 1：closing の Ueno を 4500 に（num_affected_rows 1、版 6）。
+- 17:56　実験 A（印あり）：「今すぐ実行」。17:58 に「失敗」、期間 1m 48s（一覧では 1m 49s）。run_pipeline 成功 1m 2s、check_report 失敗 9s・2回試行。「実行イベントを表示」：check_report (Original) startedRunning → failed「次の終了コードによりランが失敗しました：RunExecutionError」→ check_report (Retry: 1th) started → startedRunning → failed（17:58）→ ランの failed。再試行をやめた理由のメッセージはない。
+- 17:59　「再試行ポリシー」で「サーバーレス自動最適化を有効化」の印を外すと、待機の欄などが消え「再試行なし」だけになった。「確認」で、タスクの「再試行」の欄は「＋ 追加」に変わった。「タスクを保存」で「ジョブが更新されました」。YAML の check_report に `min_retry_interval_millis: 900000` と `disable_auto_optimization: true` が加わった。
+- 18:00　実験 B（印なし）：「今すぐ実行」。知らせに隠れて 1 回目の押下が見えず、もう一度押したため、ランが 2 つ（1 つはキューに入った）。キューの方は「ジョブの実行をキャンセル」→「ランをキャンセル」でキャンセル（キャンセル済み、UserCanceled、22s）。残りのランは 18:01 に「失敗」、期間 1m 16s（一覧では 1m 17s）。run_pipeline 成功 1m 2s、check_report 失敗 13s、「N回試行」の表示なし（図 58-7）。イベント：check_report (Original) failed RunExecutionError → ランの failed。Retry はない。
+- 18:02　元に戻す：「再試行ポリシー」で印を付け直すと、待機の欄が 15 分で現れたので 0 に直して「確認」。「再試行」の欄は「即時, 最大3回 x (4回の合計試行回数), includes serverless auto-optimization retries」に戻った。「タスクを保存」。YAML は `min_retry_interval_millis: 0`、`disable_auto_optimization: false`（既定と同じ値が書かれた形）。
+- 18:03　verification/retry/ch58.sql 手順 2（Ueno を 4300 に）を実行。結果は num_affected_rows 1 だったが、手順 3 で Ueno 4500 のまま。DESCRIBE HISTORY と VERSION AS OF で、版 8（09:03:55 UTC の UPDATE）も 4500 を書いていたことを確認。SQL エディタを開き直した直後で、エディタに保存されていた前回の本文（手順 1）が実行されたと考えられる。
+- 18:05　手順 2 をもう一度実行（版 10）。手順 3：Kanda 7800、Ueno 4300。ログ retry-ch58.json の手順 2・3 はこの 2 回目の実行の記録。
+- 18:06　「今すぐ実行」。18:07 に「成功」、期間 1m 5s。
+
+結論：再試行はサーバーレスの自動最適化によるもので、「最大3回」は上限。同じ条件で 2 回とも 2 回の試行で止まった。印を外すと 1 回で止まる。何回で止めるかを決める理由は、画面、イベント、公式ドキュメントのどれにも示されていない。
