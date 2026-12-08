@@ -1,0 +1,67 @@
+{
+ "file": "sql/ch57.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "店長から届いた閉店報告（店舗ごとの売上）の表を作る",
+   "expect_error": false,
+   "sql": "CREATE OR REPLACE TABLE workspace.bookshop_flow.closing (\n  shop STRING COMMENT '店舗',\n  yen  INT    COMMENT '店長が報告した売上'\n)\nCOMMENT '店長から届いた閉店報告（第57章）';\nINSERT INTO workspace.bookshop_flow.closing VALUES ('Kanda', 7800), ('Ueno', 4300);\n",
+   "started_utc": "2026-12-08T08:06:10+00:00",
+   "pages": [
+    {
+     "nav": "2ページ中1ページの結果",
+     "text": "OK",
+     "failed_banner": false
+    },
+    {
+     "nav": "2ページ中2ページの結果",
+     "rows": [
+      [
+       "num_affected_rows",
+       "num_inserted_rows"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "閉店報告を読む",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.closing ORDER BY shop;\n",
+   "started_utc": "2026-12-08T08:06:24+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "4300"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:06:30+00:00"
+}

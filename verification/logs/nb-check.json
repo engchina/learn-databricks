@@ -1,0 +1,64 @@
+{
+ "file": "notebooks/check.txt",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "閉店報告と日報を並べる（第57章）",
+   "expect_error": false,
+   "sql": "%sql\nSELECT coalesce(c.shop, s.shop) AS shop,\n       c.yen AS closing_yen,\n       s.yen AS report_yen,\n       c.yen <=> s.yen AS matched\nFROM workspace.bookshop_flow.closing AS c\nFULL OUTER JOIN workspace.bookshop_flow.shop_sales AS s\n  ON c.shop = s.shop\nORDER BY shop;\n",
+   "started_utc": "2026-12-08T08:07:26+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "shop",
+       "closing_yen",
+       "report_yen",
+       "matched"
+      ],
+      [
+       "Kanda",
+       "7800",
+       "7800",
+       "true"
+      ],
+      [
+       "Ueno",
+       "4300",
+       "4300",
+       "true"
+      ]
+     ],
+     "row_count": "2",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "合わない店舗があれば失敗させる（第57章）",
+   "expect_error": false,
+   "sql": "%sql\nSELECT CASE\n         WHEN count(*) = 0 THEN '閉店報告と日報は一致しました'\n         ELSE raise_error(concat('閉店報告と日報が合わない店舗があります: ', array_join(collect_list(coalesce(c.shop, s.shop)), ', ')))\n       END AS result\nFROM workspace.bookshop_flow.closing AS c\nFULL OUTER JOIN workspace.bookshop_flow.shop_sales AS s\n  ON c.shop = s.shop\nWHERE NOT (c.yen <=> s.yen);\n",
+   "started_utc": "2026-12-08T08:07:36+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "result"
+      ],
+      [
+       "閉店報告と日報は一致しました"
+      ]
+     ],
+     "row_count": "1",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:07:42+00:00"
+}

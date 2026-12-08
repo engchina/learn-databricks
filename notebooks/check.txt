@@ -1,0 +1,20 @@
+# @cell 1 閉店報告と日報を並べる（第57章）
+%sql
+SELECT coalesce(c.shop, s.shop) AS shop,
+       c.yen AS closing_yen,
+       s.yen AS report_yen,
+       c.yen <=> s.yen AS matched
+FROM workspace.bookshop_flow.closing AS c
+FULL OUTER JOIN workspace.bookshop_flow.shop_sales AS s
+  ON c.shop = s.shop
+ORDER BY shop;
+# @cell 2 合わない店舗があれば失敗させる（第57章）
+%sql
+SELECT CASE
+         WHEN count(*) = 0 THEN '閉店報告と日報は一致しました'
+         ELSE raise_error(concat('閉店報告と日報が合わない店舗があります: ', array_join(collect_list(coalesce(c.shop, s.shop)), ', ')))
+       END AS result
+FROM workspace.bookshop_flow.closing AS c
+FULL OUTER JOIN workspace.bookshop_flow.shop_sales AS s
+  ON c.shop = s.shop
+WHERE NOT (c.yen <=> s.yen);

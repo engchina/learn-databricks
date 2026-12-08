@@ -1,0 +1,44 @@
+{
+ "file": "practice/ch57.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "ジョブを 2 回実行した後の検算",
+   "expect_error": false,
+   "sql": "SELECT 'orders_current' AS what, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_current\nUNION ALL\nSELECT concat('shop_sales ', shop), orders, yen\nFROM workspace.bookshop_flow.shop_sales;\n",
+   "started_utc": "2026-12-08T08:13:07+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "what",
+       "orders",
+       "yen"
+      ],
+      [
+       "orders_current",
+       "6",
+       "12100"
+      ],
+      [
+       "shop_sales Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "shop_sales Ueno",
+       "3",
+       "4300"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:13:13+00:00"
+}
