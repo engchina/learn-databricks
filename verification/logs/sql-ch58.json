@@ -6,7 +6,7 @@
    "title": "上野店の店長から、4,500 円という閉店報告が届いた",
    "expect_error": false,
    "sql": "UPDATE workspace.bookshop_flow.closing SET yen = 4500 WHERE shop = 'Ueno';\n",
-   "started_utc": "2026-12-08T08:14:30+00:00",
+   "started_utc": "2026-12-08T09:53:49+00:00",
    "pages": [
     {
      "nav": null,
@@ -30,7 +30,7 @@
    "title": "閉店報告を読む",
    "expect_error": false,
    "sql": "SELECT * FROM workspace.bookshop_flow.closing ORDER BY shop;\n",
-   "started_utc": "2026-12-08T08:14:39+00:00",
+   "started_utc": "2026-12-08T09:54:11+00:00",
    "pages": [
     {
      "nav": null,
@@ -60,7 +60,7 @@
    "title": "上野店の原票を、届いたままの orders_raw から版ごとに並べる",
    "expect_error": false,
    "sql": "SELECT id, day, book, qty, price, qty * price AS yen, rev, source_file\nFROM workspace.bookshop_flow.orders_raw\nWHERE shop = 'Ueno'\nORDER BY id, rev;\n",
-   "started_utc": "2026-12-08T08:17:25+00:00",
+   "started_utc": "2026-12-08T09:54:20+00:00",
    "pages": [
     {
      "nav": null,
@@ -124,5 +124,5 @@
    "as_expected": true
   }
  },
- "updated_utc": "2026-12-08T08:17:32+00:00"
+ "updated_utc": "2026-12-08T09:54:26+00:00"
 }

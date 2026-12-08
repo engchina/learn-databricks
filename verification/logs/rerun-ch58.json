@@ -1,0 +1,108 @@
+{
+ "file": "verification/rerun/ch58.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "第58章の再検証の後片付け：閉店報告の上野店を 4,300 円に戻す",
+   "expect_error": false,
+   "sql": "UPDATE workspace.bookshop_flow.closing SET yen = 4300 WHERE shop = 'Ueno';\n",
+   "started_utc": "2026-12-08T09:55:01+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "num_affected_rows"
+      ],
+      [
+       "1"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "閉店報告が元に戻ったことを確かめる",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.closing ORDER BY shop;\n",
+   "started_utc": "2026-12-08T09:55:10+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "4300"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "閉店報告の最近の書き換えを、履歴で確かめる",
+   "expect_error": false,
+   "sql": "SELECT version, timestamp, operation, operationMetrics['numUpdatedRows'] AS updated_rows\nFROM (DESCRIBE HISTORY workspace.bookshop_flow.closing)\nORDER BY version DESC\nLIMIT 4;\n",
+   "started_utc": "2026-12-08T09:55:19+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "version",
+       "timestamp",
+       "operation",
+       "updated_rows"
+      ],
+      [
+       "15",
+       "2026-12-08T09:55:04.905+00:00",
+       "OPTIMIZE",
+       "null"
+      ],
+      [
+       "14",
+       "2026-12-08T09:55:03.842+00:00",
+       "UPDATE",
+       "1"
+      ],
+      [
+       "13",
+       "2026-12-08T09:54:06.047+00:00",
+       "OPTIMIZE",
+       "null"
+      ],
+      [
+       "12",
+       "2026-12-08T09:54:04.071+00:00",
+       "UPDATE",
+       "1"
+      ]
+     ],
+     "row_count": "4",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T09:55:26+00:00"
+}
