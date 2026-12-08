@@ -1,0 +1,110 @@
+{
+ "file": "verification/final-check-ch51-56/mv-definitions.sql",
+ "steps": {
+  "sql-ch53:1": {
+   "step": "sql-ch53:1",
+   "title": "第53章の shop_sales の定義を、orders_raw 版 4 に当てる",
+   "expect_error": false,
+   "sql": "SELECT shop, count(*) AS orders, sum(qty * price) AS yen FROM workspace.bookshop_flow.orders_raw VERSION AS OF 4 GROUP BY shop ORDER BY shop;\n",
+   "started_utc": "2026-12-08T10:12:53+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "3500"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "practice-ch53:1": {
+   "step": "practice-ch53:1",
+   "title": "第53章の day_sales の定義を、orders_raw 版 4 に当てる",
+   "expect_error": false,
+   "sql": "SELECT day, count(*) AS orders, sum(qty * price) AS yen FROM workspace.bookshop_flow.orders_raw VERSION AS OF 4 GROUP BY day ORDER BY day;\n",
+   "started_utc": "2026-12-08T10:13:01+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "orders",
+       "yen"
+      ],
+      [
+       "2026-04-01",
+       "2",
+       "3200"
+      ],
+      [
+       "2026-04-02",
+       "2",
+       "3900"
+      ],
+      [
+       "2026-04-03",
+       "2",
+       "4200"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "sql-ch54:2": {
+   "step": "sql-ch54:2",
+   "title": "第54章の shop_sales の定義を、orders_clean 版 2 に当てる",
+   "expect_error": false,
+   "sql": "SELECT shop, count(*) AS orders, sum(qty * price) AS yen FROM workspace.bookshop_flow.orders_clean VERSION AS OF 2 GROUP BY shop ORDER BY shop;\n",
+   "started_utc": "2026-12-08T10:13:10+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "3500"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T10:13:17+00:00"
+}

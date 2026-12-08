@@ -1,0 +1,189 @@
+{
+ "file": "sql/ch51.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "パイプライン用のスキーマと受信箱のボリュームを作る",
+   "expect_error": false,
+   "sql": "CREATE SCHEMA IF NOT EXISTS workspace.bookshop_flow\nCOMMENT 'Lakeflow パイプラインで日報を作る練習用（第6部）';\nCREATE VOLUME IF NOT EXISTS workspace.bookshop_flow.inbox\nCOMMENT '店舗から届いた原票を置く受信箱';\n",
+   "started_utc": "2026-12-08T10:06:00+00:00",
+   "pages": [
+    {
+     "nav": "2ページ中1ページの結果",
+     "text": "OK",
+     "failed_banner": false
+    },
+    {
+     "nav": "2ページ中2ページの結果",
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "受信箱に届いた原票を一覧する",
+   "expect_error": false,
+   "sql": "LIST '/Volumes/workspace/bookshop_flow/inbox/';\n",
+   "started_utc": "2026-12-08T10:06:11+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "path",
+       "name",
+       "size",
+       "modification_time"
+      ],
+      [
+       "/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-01.csv",
+       "orders_2026-04-01.csv",
+       "85",
+       "1796714953000"
+      ],
+      [
+       "/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-01_rev2.csv",
+       "orders_2026-04-01_rev2.csv",
+       "61",
+       "1796716628000"
+      ],
+      [
+       "/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-02.csv",
+       "orders_2026-04-02.csv",
+       "85",
+       "1796715684000"
+      ],
+      [
+       "/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-03.csv",
+       "orders_2026-04-03.csv",
+       "86",
+       "1796715684000"
+      ],
+      [
+       "/Volumes/workspace/bookshop_flow/inbox/orders_2026-04-04.csv",
+       "orders_2026-04-04.csv",
+       "53",
+       "1796716345000"
+      ]
+     ],
+     "row_count": "5",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "パイプラインが作った orders_raw を読む",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.orders_raw ORDER BY id;\n",
+   "started_utc": "2026-12-08T10:06:19+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price",
+       "rev",
+       "source_file"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "2",
+       "1200",
+       "1",
+       "orders_2026-04-01.csv"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "2",
+       "800",
+       "2",
+       "orders_2026-04-01_rev2.csv"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "1",
+       "800",
+       "1",
+       "orders_2026-04-01.csv"
+      ],
+      [
+       "103",
+       "2026-04-02",
+       "Kanda",
+       "B",
+       "3",
+       "800",
+       "1",
+       "orders_2026-04-02.csv"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "Ueno",
+       "C",
+       "1",
+       "1500",
+       "1",
+       "orders_2026-04-02.csv"
+      ],
+      [
+       "105",
+       "2026-04-03",
+       "Kanda",
+       "C",
+       "2",
+       "1500",
+       "1",
+       "orders_2026-04-03.csv"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "Ueno",
+       "A",
+       "1",
+       "1200",
+       "1",
+       "orders_2026-04-03.csv"
+      ],
+      [
+       "107",
+       "2026-04-04",
+       "Kanda",
+       "B",
+       "1",
+       "null",
+       "1",
+       "orders_2026-04-04.csv"
+      ]
+     ],
+     "row_count": "8",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T10:06:26+00:00"
+}

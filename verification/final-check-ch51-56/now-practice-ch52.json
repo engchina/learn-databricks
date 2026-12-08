@@ -1,0 +1,39 @@
+{
+ "file": "practice/ch52.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "orders_raw の件数と売上の合計を、店舗ごとに求める",
+   "expect_error": false,
+   "sql": "SELECT shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_raw\nGROUP BY shop\nORDER BY shop;\n",
+   "started_utc": "2026-12-08T10:07:03+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "4",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "4",
+       "5100"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T10:07:09+00:00"
+}

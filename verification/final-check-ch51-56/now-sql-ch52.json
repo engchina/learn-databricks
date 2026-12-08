@@ -1,0 +1,144 @@
+{
+ "file": "sql/ch52.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "原票のファイルごとに、取り込んだ行を数える",
+   "expect_error": false,
+   "sql": "SELECT source_file, count(*) AS rows_in, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_raw\nGROUP BY source_file\nORDER BY source_file;\n",
+   "started_utc": "2026-12-08T10:06:43+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "source_file",
+       "rows_in",
+       "yen"
+      ],
+      [
+       "orders_2026-04-01.csv",
+       "2",
+       "3200"
+      ],
+      [
+       "orders_2026-04-01_rev2.csv",
+       "1",
+       "1600"
+      ],
+      [
+       "orders_2026-04-02.csv",
+       "2",
+       "3900"
+      ],
+      [
+       "orders_2026-04-03.csv",
+       "2",
+       "4200"
+      ],
+      [
+       "orders_2026-04-04.csv",
+       "1",
+       "null"
+      ]
+     ],
+     "row_count": "5",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "orders_raw の書き込みの履歴を見る",
+   "expect_error": false,
+   "sql": "SELECT version, timestamp, operation, operationMetrics['numOutputRows'] AS output_rows\nFROM (DESCRIBE HISTORY workspace.bookshop_flow.orders_raw)\nORDER BY version;\n",
+   "started_utc": "2026-12-08T10:06:51+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "version",
+       "timestamp",
+       "operation",
+       "output_rows"
+      ],
+      [
+       "0",
+       "2026-12-08T07:34:31.000+00:00",
+       "CREATE TABLE",
+       "null"
+      ],
+      [
+       "1",
+       "2026-12-08T07:34:31.001+00:00",
+       "DLT SETUP",
+       "null"
+      ],
+      [
+       "2",
+       "2026-12-08T07:34:43.000+00:00",
+       "STREAMING UPDATE",
+       "2"
+      ],
+      [
+       "3",
+       "2026-12-08T07:42:09.000+00:00",
+       "STREAMING UPDATE",
+       "4"
+      ],
+      [
+       "4",
+       "2026-12-08T07:42:10.000+00:00",
+       "STREAMING UPDATE",
+       "0"
+      ],
+      [
+       "5",
+       "2026-12-08T07:53:43.000+00:00",
+       "STREAMING UPDATE",
+       "1"
+      ],
+      [
+       "6",
+       "2026-12-08T07:58:25.000+00:00",
+       "STREAMING UPDATE",
+       "1"
+      ],
+      [
+       "7",
+       "2026-12-08T08:03:20.000+00:00",
+       "DLT REFRESH",
+       "null"
+      ],
+      [
+       "8",
+       "2026-12-08T08:03:21.000+00:00",
+       "SET TBLPROPERTIES",
+       "null"
+      ],
+      [
+       "9",
+       "2026-12-08T08:03:23.000+00:00",
+       "DLT SETUP",
+       "null"
+      ],
+      [
+       "10",
+       "2026-12-08T08:03:29.000+00:00",
+       "STREAMING UPDATE",
+       "8"
+      ]
+     ],
+     "row_count": "11",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T10:06:58+00:00"
+}

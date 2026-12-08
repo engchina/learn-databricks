@@ -1,0 +1,32 @@
+{
+ "file": "practice/ch51.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "orders_raw の件数と売上の合計を求める",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_raw;\n",
+   "started_utc": "2026-12-08T10:06:31+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "8",
+       "12900"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T10:06:37+00:00"
+}

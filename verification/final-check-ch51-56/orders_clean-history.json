@@ -1,0 +1,78 @@
+{
+ "file": "verification/final-check-ch51-56/orders_clean-history.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "orders_clean history",
+   "expect_error": false,
+   "sql": "SELECT version, timestamp, operation, operationMetrics['numOutputRows'] AS output_rows FROM (DESCRIBE HISTORY workspace.bookshop_flow.orders_clean) ORDER BY version;\n",
+   "started_utc": "2026-12-08T10:10:45+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "version",
+       "timestamp",
+       "operation",
+       "output_rows"
+      ],
+      [
+       "0",
+       "2026-12-08T07:53:37.000+00:00",
+       "CREATE TABLE",
+       "null"
+      ],
+      [
+       "1",
+       "2026-12-08T07:53:37.001+00:00",
+       "DLT SETUP",
+       "null"
+      ],
+      [
+       "2",
+       "2026-12-08T07:53:48.000+00:00",
+       "STREAMING UPDATE",
+       "6"
+      ],
+      [
+       "3",
+       "2026-12-08T07:58:29.000+00:00",
+       "STREAMING UPDATE",
+       "1"
+      ],
+      [
+       "4",
+       "2026-12-08T08:03:20.000+00:00",
+       "DLT REFRESH",
+       "null"
+      ],
+      [
+       "5",
+       "2026-12-08T08:03:21.000+00:00",
+       "SET TBLPROPERTIES",
+       "null"
+      ],
+      [
+       "6",
+       "2026-12-08T08:03:23.000+00:00",
+       "DLT SETUP",
+       "null"
+      ],
+      [
+       "7",
+       "2026-12-08T08:03:31.000+00:00",
+       "STREAMING UPDATE",
+       "7"
+      ]
+     ],
+     "row_count": "8",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T10:11:10+00:00"
+}

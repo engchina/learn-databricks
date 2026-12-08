@@ -1,0 +1,214 @@
+{
+ "file": "verification/final-check-ch51-56/timetravel.sql",
+ "steps": {
+  "sql-ch51:3": {
+   "step": "sql-ch51:3",
+   "title": "第51章の状態（orders_raw 版 2）",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.orders_raw VERSION AS OF 2 ORDER BY id;\n",
+   "started_utc": "2026-12-08T10:11:27+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price",
+       "rev",
+       "source_file"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "2",
+       "1200",
+       "1",
+       "orders_2026-04-01.csv"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "1",
+       "800",
+       "1",
+       "orders_2026-04-01.csv"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "practice-ch51:1": {
+   "step": "practice-ch51:1",
+   "title": "第51章の状態（版 2）",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_raw VERSION AS OF 2;\n",
+   "started_utc": "2026-12-08T10:11:35+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "2",
+       "3200"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "sql-ch52:1": {
+   "step": "sql-ch52:1",
+   "title": "第52章の状態（版 4）",
+   "expect_error": false,
+   "sql": "SELECT source_file, count(*) AS rows_in, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_raw VERSION AS OF 4\nGROUP BY source_file\nORDER BY source_file;\n",
+   "started_utc": "2026-12-08T10:11:44+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "source_file",
+       "rows_in",
+       "yen"
+      ],
+      [
+       "orders_2026-04-01.csv",
+       "2",
+       "3200"
+      ],
+      [
+       "orders_2026-04-02.csv",
+       "2",
+       "3900"
+      ],
+      [
+       "orders_2026-04-03.csv",
+       "2",
+       "4200"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "practice-ch52:1": {
+   "step": "practice-ch52:1",
+   "title": "第52章の状態（版 4）",
+   "expect_error": false,
+   "sql": "SELECT shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_raw VERSION AS OF 4\nGROUP BY shop\nORDER BY shop;\n",
+   "started_utc": "2026-12-08T10:11:53+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "3500"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "sql-ch54:1": {
+   "step": "sql-ch54:1",
+   "title": "第54章の状態（orders_raw 版 5、orders_clean 版 2）",
+   "expect_error": false,
+   "sql": "SELECT 'orders_raw' AS table_name, count(*) AS rows_in FROM workspace.bookshop_flow.orders_raw VERSION AS OF 5\nUNION ALL\nSELECT 'orders_clean', count(*) FROM workspace.bookshop_flow.orders_clean VERSION AS OF 2;\n",
+   "started_utc": "2026-12-08T10:12:01+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "table_name",
+       "rows_in"
+      ],
+      [
+       "orders_raw",
+       "7"
+      ],
+      [
+       "orders_clean",
+       "6"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "sql-ch54:3": {
+   "step": "sql-ch54:3",
+   "title": "第54章の状態（orders_raw 版 5）",
+   "expect_error": false,
+   "sql": "SELECT shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop_flow.orders_raw VERSION AS OF 5\nGROUP BY shop\nORDER BY shop;\n",
+   "started_utc": "2026-12-08T10:12:11+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "4",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "3500"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T10:12:17+00:00"
+}

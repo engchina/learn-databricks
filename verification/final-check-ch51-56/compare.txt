@@ -1,0 +1,134 @@
+sql-ch51 1: SAME
+sql-ch51 2: DIFF  — 受信箱に届いた原票を一覧する
+  then path | name | size | modification_time
+  then /Volumes/workspace/bookshop_flow/inbox/orders_2026-04-01.csv | orders_2026-04-01.csv | 85 | 1796714953000
+  now  path | name | size | modification_time
+  now  /Volumes/workspace/bookshop_flow/inbox/orders_2026-04-01.csv | orders_2026-04-01.csv | 85 | 1796714953000
+  now  /Volumes/workspace/bookshop_flow/inbox/orders_2026-04-01_rev2.csv | orders_2026-04-01_rev2.csv | 61 | 1796716628000
+  now  /Volumes/workspace/bookshop_flow/inbox/orders_2026-04-02.csv | orders_2026-04-02.csv | 85 | 1796715684000
+  now  /Volumes/workspace/bookshop_flow/inbox/orders_2026-04-03.csv | orders_2026-04-03.csv | 86 | 1796715684000
+  now  /Volumes/workspace/bookshop_flow/inbox/orders_2026-04-04.csv | orders_2026-04-04.csv | 53 | 1796716345000
+sql-ch51 3: DIFF  — パイプラインが作った orders_raw を読む
+  then id | day | shop | book | qty | price | rev | source_file
+  then 101 | 2026-04-01 | Kanda | A | 2 | 1200 | 1 | orders_2026-04-01.csv
+  then 102 | 2026-04-01 | Ueno | B | 1 | 800 | 1 | orders_2026-04-01.csv
+  now  id | day | shop | book | qty | price | rev | source_file
+  now  101 | 2026-04-01 | Kanda | A | 2 | 1200 | 1 | orders_2026-04-01.csv
+  now  102 | 2026-04-01 | Ueno | B | 2 | 800 | 2 | orders_2026-04-01_rev2.csv
+  now  102 | 2026-04-01 | Ueno | B | 1 | 800 | 1 | orders_2026-04-01.csv
+  now  103 | 2026-04-02 | Kanda | B | 3 | 800 | 1 | orders_2026-04-02.csv
+  now  104 | 2026-04-02 | Ueno | C | 1 | 1500 | 1 | orders_2026-04-02.csv
+  now  105 | 2026-04-03 | Kanda | C | 2 | 1500 | 1 | orders_2026-04-03.csv
+  now  106 | 2026-04-03 | Ueno | A | 1 | 1200 | 1 | orders_2026-04-03.csv
+  now  107 | 2026-04-04 | Kanda | B | 1 | null | 1 | orders_2026-04-04.csv
+practice-ch51 1: DIFF  — orders_raw の件数と売上の合計を求める
+  then orders | yen
+  then 2 | 3200
+  now  orders | yen
+  now  8 | 12900
+sql-ch52 1: DIFF  — 原票のファイルごとに、取り込んだ行を数える
+  then source_file | rows_in | yen
+  then orders_2026-04-01.csv | 2 | 3200
+  then orders_2026-04-02.csv | 2 | 3900
+  then orders_2026-04-03.csv | 2 | 4200
+  now  source_file | rows_in | yen
+  now  orders_2026-04-01.csv | 2 | 3200
+  now  orders_2026-04-01_rev2.csv | 1 | 1600
+  now  orders_2026-04-02.csv | 2 | 3900
+  now  orders_2026-04-03.csv | 2 | 4200
+  now  orders_2026-04-04.csv | 1 | null
+sql-ch52 2: DIFF  — orders_raw の書き込みの履歴を見る
+  then version | timestamp | operation | output_rows
+  then 0 | 2026-12-08T07:34:31.000+00:00 | CREATE TABLE | null
+  then 1 | 2026-12-08T07:34:31.001+00:00 | DLT SETUP | null
+  then 2 | 2026-12-08T07:34:43.000+00:00 | STREAMING UPDATE | 2
+  then 3 | 2026-12-08T07:42:09.000+00:00 | STREAMING UPDATE | 4
+  then 4 | 2026-12-08T07:42:10.000+00:00 | STREAMING UPDATE | 0
+  now  version | timestamp | operation | output_rows
+  now  0 | 2026-12-08T07:34:31.000+00:00 | CREATE TABLE | null
+  now  1 | 2026-12-08T07:34:31.001+00:00 | DLT SETUP | null
+  now  2 | 2026-12-08T07:34:43.000+00:00 | STREAMING UPDATE | 2
+  now  3 | 2026-12-08T07:42:09.000+00:00 | STREAMING UPDATE | 4
+  now  4 | 2026-12-08T07:42:10.000+00:00 | STREAMING UPDATE | 0
+  now  5 | 2026-12-08T07:53:43.000+00:00 | STREAMING UPDATE | 1
+  now  6 | 2026-12-08T07:58:25.000+00:00 | STREAMING UPDATE | 1
+  now  7 | 2026-12-08T08:03:20.000+00:00 | DLT REFRESH | null
+  now  8 | 2026-12-08T08:03:21.000+00:00 | SET TBLPROPERTIES | null
+  now  9 | 2026-12-08T08:03:23.000+00:00 | DLT SETUP | null
+  now  10 | 2026-12-08T08:03:29.000+00:00 | STREAMING UPDATE | 8
+practice-ch52 1: DIFF  — orders_raw の件数と売上の合計を、店舗ごとに求める
+  then shop | orders | yen
+  then Kanda | 3 | 7800
+  then Ueno | 3 | 3500
+  now  shop | orders | yen
+  now  Kanda | 4 | 7800
+  now  Ueno | 4 | 5100
+sql-ch53 1: DIFF  — パイプラインが作った shop_sales を読む
+  then shop | orders | yen
+  then Kanda | 3 | 7800
+  then Ueno | 3 | 3500
+  now  shop | orders | yen
+  now  Kanda | 3 | 7800
+  now  Ueno | 3 | 4300
+sql-ch53 2: SAME
+sql-ch53 3: DIFF  — shop_sales が変わっていないことを確かめる
+  then shop | orders | yen
+  then Kanda | 3 | 7800
+  then Ueno | 3 | 3500
+  now  shop | orders | yen
+  now  Kanda | 3 | 7800
+  now  Ueno | 3 | 4300
+practice-ch53 1: DIFF  — パイプラインが作った day_sales を読む
+  then day | orders | yen
+  then 2026-04-01 | 2 | 3200
+  then 2026-04-02 | 2 | 3900
+  then 2026-04-03 | 2 | 4200
+  now  day | orders | yen
+  now  2026-04-01 | 2 | 4000
+  now  2026-04-02 | 2 | 3900
+  now  2026-04-03 | 2 | 4200
+sql-ch54 1: DIFF  — 原票の表と、帳簿に入れた表の行数を比べる
+  then table_name | rows_in
+  then orders_raw | 7
+  then orders_clean | 6
+  now  table_name | rows_in
+  now  orders_raw | 8
+  now  orders_clean | 7
+sql-ch54 2: DIFF  — 店舗ごとの売上が変わっていないことを確かめる
+  then shop | orders | yen
+  then Kanda | 3 | 7800
+  then Ueno | 3 | 3500
+  now  shop | orders | yen
+  now  Kanda | 3 | 7800
+  now  Ueno | 3 | 4300
+sql-ch54 3: DIFF  — エクスペクテーションを通す前の orders_raw で、店舗ごとに数える
+  then shop | orders | yen
+  then Kanda | 4 | 7800
+  then Ueno | 3 | 3500
+  now  shop | orders | yen
+  now  Kanda | 4 | 7800
+  now  Ueno | 4 | 5100
+practice-ch54 1: SAME
+sql-ch55 1: SAME
+sql-ch55 2: SAME
+sql-ch55 3: SAME
+sql-ch55 4: SAME
+sql-ch55 5: SAME
+practice-ch55 1: SAME
+sql-ch56 1: SAME
+sql-ch56 2: DIFF  — orders_raw の書き込みの履歴（新しい順に 5 件）
+  then version | timestamp | operation | output_rows
+  then 6 | 2026-12-08T07:58:25.000+00:00 | STREAMING UPDATE | 1
+  then 5 | 2026-12-08T07:53:43.000+00:00 | STREAMING UPDATE | 1
+  then 4 | 2026-12-08T07:42:10.000+00:00 | STREAMING UPDATE | 0
+  then 3 | 2026-12-08T07:42:09.000+00:00 | STREAMING UPDATE | 4
+  then 2 | 2026-12-08T07:34:43.000+00:00 | STREAMING UPDATE | 2
+  now  version | timestamp | operation | output_rows
+  now  10 | 2026-12-08T08:03:29.000+00:00 | STREAMING UPDATE | 8
+  now  9 | 2026-12-08T08:03:23.000+00:00 | DLT SETUP | null
+  now  8 | 2026-12-08T08:03:21.000+00:00 | SET TBLPROPERTIES | null
+  now  7 | 2026-12-08T08:03:20.000+00:00 | DLT REFRESH | null
+  now  6 | 2026-12-08T07:58:25.000+00:00 | STREAMING UPDATE | 1
+sql-ch56 3: SAME
+sql-ch56 4: SAME
+practice-ch56 1: SAME

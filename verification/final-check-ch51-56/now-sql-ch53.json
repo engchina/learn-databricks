@@ -1,0 +1,88 @@
+{
+ "file": "sql/ch53.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "パイプラインが作った shop_sales を読む",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.shop_sales ORDER BY shop;\n",
+   "started_utc": "2026-12-08T10:07:15+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "マテリアライズドビューに直接書き込もうとする",
+   "expect_error": true,
+   "sql": "INSERT INTO workspace.bookshop_flow.shop_sales VALUES ('Kanda', 1, 100);\n",
+   "started_utc": "2026-12-08T10:07:23+00:00",
+   "pages": [
+    {
+     "error": "[EXPECT_TABLE_NOT_VIEW.NO_ALTERNATIVE] 'INSERT' expects a table but `workspace`.`bookshop_flow`.`shop_sales` is a view.  SQLSTATE: 42809; line 1, pos 12",
+     "nav": null,
+     "failed_banner": true
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "shop_sales が変わっていないことを確かめる",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop_flow.shop_sales ORDER BY shop;\n",
+   "started_utc": "2026-12-08T10:07:32+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T10:07:38+00:00"
+}
