@@ -170,3 +170,11 @@ SQL の実行結果は `verification/logs/*.json` に自動で記録していま
 - 16:43　SQL エディタで sql/ch52.sql。手順 1：3 ファイル × 2 行（3200、3900、4200）（図 52-3）。手順 2：DESCRIBE HISTORY は 版 0 CREATE TABLE、版 1 DLT SETUP、版 2 STREAMING UPDATE 2 行（07:34:43 UTC）、版 3 STREAMING UPDATE 4 行（07:42:09）、版 4 STREAMING UPDATE 0 行（07:42:10）（図 52-4）。
 - 16:44　章末の練習：Kanda 3 / 7800、Ueno 3 / 3500（図 52-5）。
 - 16:44　右端の時計のアイコンはファイルの「バージョン履歴」（16:33 と 16:35 の版）で、パイプラインのランの履歴ではなかった。左端の 2 つ目のアイコンは「テスト」の欄（「まだテストは見つかっていません」）。どちらも本文では使わない。
+
+## 第53章（2026-12-08）
+
+- 16:46　ファイル一覧の「＋」→「変換」。今回は「新しい変換 2026-12-08 16:46:08.sql」と、最初から .sql で作られ、言語も「SQL」（図 53-1）。「︙」→「名前を変更」で shop_sales.sql にし、pipelines/bookshop_flow/transformations/shop_sales.sql の内容を書いた。
+- 16:47　「パイプラインを実行」の ∨ →「ドライラン」。約 10 秒で終わり、テーブルの欄に orders_raw と shop_sales が並び、期間・出力レコードは「-」。一番下は「ドライラン」と緑のチェック。印の説明は「ドライランにより、パイプラインのコードと依存関係にエラーがないか確認されます。このときデータの実行や更新は行われません。」（図 53-2）。
+- 16:47　「パイプラインを実行」。約 15 秒で終わり、orders_raw 3s 出力 -、shop_sales 3s 出力 2、インクリメンタライゼーション「フルリコンピュート」（図 53-3）。パイプライングラフはソース → orders_raw → shop_sales（マテリアライズドビュー、出力レコード：2）（図 53-4）。
+- 16:48　SQL エディタで sql/ch53.sql。手順 1：Kanda 3 / 7800、Ueno 3 / 3500（図 53-5）。手順 2（INSERT）は [EXPECT_TABLE_NOT_VIEW.NO_ALTERNATIVE] 'INSERT' expects a table but `workspace`.`bookshop_flow`.`shop_sales` is a view.（図 53-6）。手順 3 は手順 1 と同じ。
+- 16:49　章末の練習：day_sales.sql を足した。最初の「パイプラインを実行」のクリックは実行が始まらず（停止ボタンが出なかった）、もう一度押すと始まった。約 15 秒で終わり、day_sales 3s 出力 3「フルリコンピュート」、orders_raw 2s 出力 -、shop_sales 1s 出力 2「変更なし」。グラフは orders_raw から day_sales と shop_sales に分かれた（図 53-7）。SQL エディタで day_sales は 3200 / 3900 / 4200（図 53-8）。
