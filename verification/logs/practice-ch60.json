@@ -1,0 +1,38 @@
+{
+ "file": "practice/ch60.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "日報を締めてよいかを、1 行の true / false で判定する",
+   "expect_error": false,
+   "sql": "WITH cur AS (SELECT id, day, shop, book, qty, price\n             FROM workspace.bookshop_flow.orders_current),\nfix AS (SELECT id, day, shop, book, qty, price\n        FROM workspace.bookshop.orders_fixed),\ndiff AS (SELECT * FROM (SELECT * FROM cur EXCEPT SELECT * FROM fix)\n         UNION ALL\n         SELECT * FROM (SELECT * FROM fix EXCEPT SELECT * FROM cur)),\nbad AS (SELECT c.shop FROM workspace.bookshop_flow.closing AS c\n        FULL OUTER JOIN workspace.bookshop_flow.shop_sales AS s\n          ON c.shop = s.shop\n        WHERE NOT (c.yen <=> s.yen))\nSELECT (SELECT count(*) FROM diff) AS diff_rows,\n       (SELECT count(*) FROM bad) AS mismatched_shops,\n       (SELECT count(*) FROM cur) AS orders,\n       (SELECT sum(qty * price) FROM cur) AS yen,\n       diff_rows = 0 AND mismatched_shops = 0 AND orders = 6 AND yen = 12100 AS closed;\n",
+   "started_utc": "2026-12-08T08:28:54+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "diff_rows",
+       "mismatched_shops",
+       "orders",
+       "yen",
+       "closed"
+      ],
+      [
+       "0",
+       "0",
+       "6",
+       "12100",
+       "true"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:29:00+00:00"
+}

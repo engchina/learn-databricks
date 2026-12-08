@@ -1,0 +1,155 @@
+{
+ "file": "sql/ch60.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "3 つの道筋で作った帳簿と、日報・閉店報告の件数と金額を並べる",
+   "expect_error": false,
+   "sql": "SELECT '1 orders_fixed（第3部 MERGE）' AS source, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nUNION ALL\nSELECT '2 orders_latest（第3部 ビュー）', count(*), sum(qty * price)\nFROM workspace.bookshop.orders_latest\nUNION ALL\nSELECT '3 orders_current（第6部 パイプライン）', count(*), sum(qty * price)\nFROM workspace.bookshop_flow.orders_current\nUNION ALL\nSELECT '4 shop_sales（日報）', sum(orders), sum(yen)\nFROM workspace.bookshop_flow.shop_sales\nUNION ALL\nSELECT '5 closing（閉店報告）', NULL, sum(yen)\nFROM workspace.bookshop_flow.closing\nORDER BY source;\n",
+   "started_utc": "2026-12-08T08:29:09+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "source",
+       "orders",
+       "yen"
+      ],
+      [
+       "1 orders_fixed（第3部 MERGE）",
+       "6",
+       "12100"
+      ],
+      [
+       "2 orders_latest（第3部 ビュー）",
+       "6",
+       "12100"
+      ],
+      [
+       "3 orders_current（第6部 パイプライン）",
+       "6",
+       "12100"
+      ],
+      [
+       "4 shop_sales（日報）",
+       "6",
+       "12100"
+      ],
+      [
+       "5 closing（閉店報告）",
+       "null",
+       "12100"
+      ]
+     ],
+     "row_count": "5",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "パイプラインの帳簿と第3部の帳簿を、行の単位で両方向に突き合わせる",
+   "expect_error": false,
+   "sql": "SELECT 'orders_current だけにある' AS side, *\nFROM (\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop_flow.orders_current\n  EXCEPT\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop.orders_fixed\n)\nUNION ALL\nSELECT 'orders_fixed だけにある' AS side, *\nFROM (\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop.orders_fixed\n  EXCEPT\n  SELECT id, day, shop, book, qty, price FROM workspace.bookshop_flow.orders_current\n);\n",
+   "started_utc": "2026-12-08T08:29:21+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "side",
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price"
+      ]
+     ],
+     "row_count": "0",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "注文 102 が、原票から帳簿までの各段階でどう見えるか",
+   "expect_error": false,
+   "sql": "SELECT '1 orders_raw' AS stage, id, qty, price, rev, source_file\nFROM workspace.bookshop_flow.orders_raw WHERE id = 102\nUNION ALL\nSELECT '2 orders_clean', id, qty, price, rev, source_file\nFROM workspace.bookshop_flow.orders_clean WHERE id = 102\nUNION ALL\nSELECT '3 orders_current', id, qty, price, rev, source_file\nFROM workspace.bookshop_flow.orders_current WHERE id = 102\nUNION ALL\nSELECT '4 orders_fixed', id, qty, price, NULL, NULL\nFROM workspace.bookshop.orders_fixed WHERE id = 102\nORDER BY stage, rev;\n",
+   "started_utc": "2026-12-08T08:29:32+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "stage",
+       "id",
+       "qty",
+       "price",
+       "rev",
+       "source_file"
+      ],
+      [
+       "1 orders_raw",
+       "102",
+       "1",
+       "800",
+       "1",
+       "orders_2026-04-01.csv"
+      ],
+      [
+       "1 orders_raw",
+       "102",
+       "2",
+       "800",
+       "2",
+       "orders_2026-04-01_rev2.csv"
+      ],
+      [
+       "2 orders_clean",
+       "102",
+       "1",
+       "800",
+       "1",
+       "orders_2026-04-01.csv"
+      ],
+      [
+       "2 orders_clean",
+       "102",
+       "2",
+       "800",
+       "2",
+       "orders_2026-04-01_rev2.csv"
+      ],
+      [
+       "3 orders_current",
+       "102",
+       "2",
+       "800",
+       "2",
+       "orders_2026-04-01_rev2.csv"
+      ],
+      [
+       "4 orders_fixed",
+       "102",
+       "2",
+       "800",
+       "null",
+       "null"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T08:29:38+00:00"
+}
