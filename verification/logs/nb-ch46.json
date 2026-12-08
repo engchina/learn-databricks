@@ -1,0 +1,91 @@
+{
+ "file": "notebooks/ch46.txt",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "SQL のセルで店舗別の売上を求める",
+   "expect_error": false,
+   "sql": "%sql\nSELECT shop, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nGROUP BY shop\nORDER BY shop;\n",
+   "started_utc": "2026-12-08T07:03:15+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "shop",
+       "orders",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "3",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3",
+       "4300"
+      ]
+     ],
+     "row_count": "2",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "（章末の練習）営業日ごとの売上を求める",
+   "expect_error": false,
+   "sql": "%sql\nSELECT day, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nGROUP BY day\nORDER BY day;\n",
+   "started_utc": "2026-12-08T07:03:21+00:00",
+   "pages": [
+    {
+     "rows": [
+      [
+       "day",
+       "orders",
+       "yen"
+      ],
+      [
+       "2026-04-01",
+       "2",
+       "4000"
+      ],
+      [
+       "2026-04-02",
+       "2",
+       "3900"
+      ],
+      [
+       "2026-04-03",
+       "2",
+       "4200"
+      ]
+     ],
+     "row_count": "3",
+     "state": "idle"
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "（よくある間違い）%sql を書き忘れる",
+   "expect_error": true,
+   "sql": "SELECT shop, sum(qty * price) AS yen\nFROM workspace.bookshop.orders_fixed\nGROUP BY shop;\n",
+   "started_utc": "2026-12-08T07:05:14+00:00",
+   "pages": [
+    {
+     "error": "SyntaxError: invalid syntax (command-…, line 1)\n[Trace ID: 00-24579be535bf41159bcda544c152c304-be5ee49ed1cd183c-00]",
+     "text": "SyntaxError: invalid syntax (command-…, line 1)\n[Trace ID: 00-24579be535bf41159bcda544c152c304-be5ee49ed1cd183c-00]",
+     "state": "idle"
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T07:05:19+00:00"
+}

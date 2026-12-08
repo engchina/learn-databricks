@@ -1,0 +1,20 @@
+# @cell 1 SQL のセルで店舗別の売上を求める
+%sql
+SELECT shop, count(*) AS orders, sum(qty * price) AS yen
+FROM workspace.bookshop.orders_fixed
+GROUP BY shop
+ORDER BY shop;
+# @cell 2 テキストのセルにメモを書く
+%md
+## 店舗別の売上（訂正後）
+神田 7,800 円、上野 4,300 円。合計 12,100 円で、ダッシュボードの数字と一致した。
+# @cell 3 （章末の練習）営業日ごとの売上を求める
+%sql
+SELECT day, count(*) AS orders, sum(qty * price) AS yen
+FROM workspace.bookshop.orders_fixed
+GROUP BY day
+ORDER BY day;
+# @cell 4 （よくある間違い）%sql を書き忘れる @expect-error
+SELECT shop, sum(qty * price) AS yen
+FROM workspace.bookshop.orders_fixed
+GROUP BY shop;
