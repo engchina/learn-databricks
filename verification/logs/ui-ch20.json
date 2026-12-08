@@ -1,0 +1,157 @@
+{
+ "file": "SQL エディタ（保存済みクエリー「店舗別の日報」）",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "shop に Kanda を入れて実行",
+   "expect_error": false,
+   "sql": "SELECT day, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders\nWHERE shop = :shop\nGROUP BY day\nORDER BY day;\n",
+   "parameters": {
+    "shop": "Kanda"
+   },
+   "started_utc": "2026-12-08T05:16:00+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "orders",
+       "yen"
+      ],
+      [
+       "2026-04-01",
+       "1",
+       "2400"
+      ],
+      [
+       "2026-04-02",
+       "1",
+       "2400"
+      ],
+      [
+       "2026-04-03",
+       "1",
+       "3000"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true,
+   "how": "SQL エディタの保存済みクエリー「店舗別の日報」で、パラメータ欄に値を入れて「すべてを実行」を押し、結果の表を DOM から読み取った"
+  },
+  "2": {
+   "step": "2",
+   "title": "shop に Ueno を入れて実行",
+   "expect_error": false,
+   "sql": "SELECT day, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders\nWHERE shop = :shop\nGROUP BY day\nORDER BY day;\n",
+   "parameters": {
+    "shop": "Ueno"
+   },
+   "started_utc": "2026-12-08T05:17:00+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "orders",
+       "yen"
+      ],
+      [
+       "2026-04-01",
+       "1",
+       "800"
+      ],
+      [
+       "2026-04-02",
+       "1",
+       "1500"
+      ],
+      [
+       "2026-04-03",
+       "1",
+       "1200"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true,
+   "how": "SQL エディタの保存済みクエリー「店舗別の日報」で、パラメータ欄に値を入れて「すべてを実行」を押し、結果の表を DOM から読み取った"
+  },
+  "p1": {
+   "step": "p1",
+   "title": "章末の練習: from_day を加え Kanda と 2026-04-02 で実行",
+   "expect_error": false,
+   "sql": "SELECT day, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders\nWHERE shop = :shop\n  AND day >= :from_day\nGROUP BY day\nORDER BY day;\n",
+   "parameters": {
+    "shop": "Kanda",
+    "from_day": "2026-04-02"
+   },
+   "started_utc": "2026-12-08T05:18:00+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "orders",
+       "yen"
+      ],
+      [
+       "2026-04-02",
+       "1",
+       "2400"
+      ],
+      [
+       "2026-04-03",
+       "1",
+       "3000"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true,
+   "how": "SQL エディタの保存済みクエリー「店舗別の日報」で、パラメータ欄に値を入れて「すべてを実行」を押し、結果の表を DOM から読み取った"
+  },
+  "p2": {
+   "step": "p2",
+   "title": "よくある間違い: shop に小文字の kanda を入れて実行",
+   "expect_error": false,
+   "sql": "SELECT day, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders\nWHERE shop = :shop\n  AND day >= :from_day\nGROUP BY day\nORDER BY day;\n",
+   "parameters": {
+    "shop": "kanda",
+    "from_day": "2026-04-02"
+   },
+   "started_utc": "2026-12-08T05:18:40+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "orders",
+       "yen"
+      ]
+     ],
+     "row_count": "0",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true,
+   "how": "SQL エディタの保存済みクエリー「店舗別の日報」で、パラメータ欄に値を入れて「すべてを実行」を押し、結果の表を DOM から読み取った",
+   "note": "結果欄の下に 0行 と表示された"
+  }
+ },
+ "updated_utc": "2026-12-08T05:20:00+00:00"
+}

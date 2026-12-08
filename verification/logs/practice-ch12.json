@@ -1,0 +1,44 @@
+{
+ "file": "practice/ch12.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "書名ごとの冊数と金額",
+   "expect_error": false,
+   "sql": "SELECT b.title, sum(o.qty) AS books, sum(o.qty * o.price) AS yen\nFROM workspace.bookshop.orders AS o\nJOIN workspace.bookshop.books AS b\n  ON o.book = b.book\nGROUP BY b.title\nORDER BY yen DESC;\n",
+   "started_utc": "2026-12-08T05:11:43+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "title",
+       "books",
+       "yen"
+      ],
+      [
+       "データで読む東京",
+       "3",
+       "4500"
+      ],
+      [
+       "はじめての統計",
+       "3",
+       "3600"
+      ],
+      [
+       "神田古書街めぐり",
+       "4",
+       "3200"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:11:47+00:00"
+}

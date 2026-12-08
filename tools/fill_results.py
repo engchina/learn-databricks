@@ -36,8 +36,12 @@ def table(rows):
 
 def render(page):
     if page.get('error'):
-        first = page['error'].strip().split('\n')[0]
-        return '```text\n' + first + '\n```'
+        lines = []
+        for line in page['error'].strip().split('\n')[:4]:
+            if line.startswith('== '):  # 以降は SQL の該当箇所の図示なので省く
+                break
+            lines.append(line)
+        return '```text\n' + '\n'.join(lines) + '\n```'
     if page.get('rows'):
         return table(page['rows'])
     return '```text\n' + (page.get('text') or '').strip() + '\n```'

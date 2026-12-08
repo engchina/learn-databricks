@@ -1,0 +1,92 @@
+{
+ "file": "sql/ch19.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "PIVOT で店舗を列に並べる",
+   "expect_error": false,
+   "sql": "SELECT *\nFROM (\n  SELECT day, shop, qty * price AS amount\n  FROM workspace.bookshop.orders\n)\nPIVOT (\n  sum(amount) FOR shop IN ('Kanda' AS kanda, 'Ueno' AS ueno)\n)\nORDER BY day;\n",
+   "started_utc": "2026-12-08T05:15:04+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "kanda",
+       "ueno"
+      ],
+      [
+       "2026-04-01",
+       "2400",
+       "800"
+      ],
+      [
+       "2026-04-02",
+       "2400",
+       "1500"
+      ],
+      [
+       "2026-04-03",
+       "3000",
+       "1200"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "条件付きの集計で同じ表を作り、合計の列と行を付ける",
+   "expect_error": false,
+   "sql": "SELECT coalesce(CAST(day AS STRING), '合計') AS day,\n       sum(CASE WHEN shop = 'Kanda' THEN qty * price END) AS kanda,\n       sum(CASE WHEN shop = 'Ueno' THEN qty * price END) AS ueno,\n       sum(qty * price) AS total\nFROM workspace.bookshop.orders\nGROUP BY ROLLUP(day)\nORDER BY day = '合計', day;\n",
+   "started_utc": "2026-12-08T05:15:09+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "kanda",
+       "ueno",
+       "total"
+      ],
+      [
+       "2026-04-01",
+       "2400",
+       "800",
+       "3200"
+      ],
+      [
+       "2026-04-02",
+       "2400",
+       "1500",
+       "3900"
+      ],
+      [
+       "2026-04-03",
+       "3000",
+       "1200",
+       "4200"
+      ],
+      [
+       "合計",
+       "7800",
+       "3500",
+       "11300"
+      ]
+     ],
+     "row_count": "4",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:15:12+00:00"
+}

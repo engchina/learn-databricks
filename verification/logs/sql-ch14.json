@@ -1,0 +1,172 @@
+{
+ "file": "sql/ch14.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "明細のビューを作る",
+   "expect_error": false,
+   "sql": "CREATE OR REPLACE VIEW workspace.bookshop.order_lines\nCOMMENT '注文に書名と明細金額を付けた明細'\nAS\nSELECT o.id, o.day, o.shop, o.book, b.title, o.qty, o.price,\n       o.qty * o.price AS amount\nFROM workspace.bookshop.orders AS o\nJOIN workspace.bookshop.books AS b\n  ON o.book = b.book;\n",
+   "started_utc": "2026-12-08T05:13:21+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "ビューを表と同じように読む",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop.order_lines ORDER BY id;\n",
+   "started_utc": "2026-12-08T05:12:17+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "title",
+       "qty",
+       "price",
+       "amount"
+      ],
+      [
+       "101",
+       "2026-04-01",
+       "Kanda",
+       "A",
+       "はじめての統計",
+       "2",
+       "1200",
+       "2400"
+      ],
+      [
+       "102",
+       "2026-04-01",
+       "Ueno",
+       "B",
+       "神田古書街めぐり",
+       "1",
+       "800",
+       "800"
+      ],
+      [
+       "103",
+       "2026-04-02",
+       "Kanda",
+       "B",
+       "神田古書街めぐり",
+       "3",
+       "800",
+       "2400"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "Ueno",
+       "C",
+       "データで読む東京",
+       "1",
+       "1500",
+       "1500"
+      ],
+      [
+       "105",
+       "2026-04-03",
+       "Kanda",
+       "C",
+       "データで読む東京",
+       "2",
+       "1500",
+       "3000"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "Ueno",
+       "A",
+       "はじめての統計",
+       "1",
+       "1200",
+       "1200"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "ビューの amount 列で店舗別に集計する",
+   "expect_error": false,
+   "sql": "SELECT shop, sum(amount) AS yen\nFROM workspace.bookshop.order_lines\nGROUP BY shop\nORDER BY shop;\n",
+   "started_utc": "2026-12-08T05:12:22+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "yen"
+      ],
+      [
+       "Kanda",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "3500"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "スキーマにあるビューを一覧する",
+   "expect_error": false,
+   "sql": "SHOW VIEWS IN workspace.bookshop;\n",
+   "started_utc": "2026-12-08T05:12:27+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "namespace",
+       "viewName",
+       "isTemporary",
+       "isMaterialized",
+       "isMetric"
+      ],
+      [
+       "bookshop",
+       "order_lines",
+       "false",
+       "false",
+       "false"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:13:25+00:00"
+}

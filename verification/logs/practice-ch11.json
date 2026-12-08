@@ -1,0 +1,46 @@
+{
+ "file": "practice/ch11.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "4月1日から2日までの上野店の売上",
+   "expect_error": false,
+   "sql": "SELECT sum(qty * price) AS ueno_yen\nFROM workspace.bookshop.orders\nWHERE shop = 'Ueno'\n  AND day BETWEEN DATE'2026-04-01' AND DATE'2026-04-02';\n",
+   "started_utc": "2026-12-08T05:11:04+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "ueno_yen"
+      ],
+      [
+       "2300"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "日付を斜線で書いた場合",
+   "expect_error": true,
+   "sql": "SELECT sum(qty * price) AS ueno_yen\nFROM workspace.bookshop.orders\nWHERE shop = 'Ueno'\n  AND day BETWEEN '2026/04/01' AND '2026/04/02';\n",
+   "started_utc": "2026-12-08T05:11:10+00:00",
+   "pages": [
+    {
+     "error": "[CAST_INVALID_INPUT] The value '2026/04/01' of the type \"STRING\" cannot be cast to \"DATE\" because it is malformed. Correct the value as per the syntax, or change its target type. Use `try_cast` to tolerate malformed input and return NULL instead. SQLSTATE: 22018\n== SQL (line 4, position 11) ==\n  AND day BETWEEN '2026/04/01' AND '2026/04/02'\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+     "nav": null,
+     "failed_banner": true
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:11:14+00:00"
+}

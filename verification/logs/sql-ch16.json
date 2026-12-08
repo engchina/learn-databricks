@@ -1,0 +1,148 @@
+{
+ "file": "sql/ch16.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "冊数は 1 以上という制約を付ける",
+   "expect_error": false,
+   "sql": "ALTER TABLE workspace.bookshop.orders\nADD CONSTRAINT qty_positive CHECK (qty > 0);\n",
+   "started_utc": "2026-12-08T05:13:30+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "付けた制約を確かめる",
+   "expect_error": false,
+   "sql": "SHOW TBLPROPERTIES workspace.bookshop.orders ('delta.constraints.qty_positive');\n",
+   "started_utc": "2026-12-08T05:13:44+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "key",
+       "value"
+      ],
+      [
+       "delta.constraints.qty_positive",
+       "qty > 0"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "冊数 0 の伝票を追加しようとする",
+   "expect_error": true,
+   "sql": "INSERT INTO workspace.bookshop.orders\nVALUES (107, DATE'2026-04-03', 'Kanda', 'A', 0, 1200);\n",
+   "started_utc": "2026-12-08T05:13:49+00:00",
+   "pages": [
+    {
+     "error": "[DELTA_VIOLATE_CONSTRAINT_WITH_VALUES] CHECK constraint qty_positive (qty > 0) violated by row with values:\n - qty : 0.",
+     "nav": null,
+     "failed_banner": true
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "失敗した後も表が変わっていないことを確かめる",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders;\n",
+   "started_utc": "2026-12-08T05:13:53+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "6",
+       "11300"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "5": {
+   "step": "5",
+   "title": "注文番号を必須にする",
+   "expect_error": false,
+   "sql": "ALTER TABLE workspace.bookshop.orders\nALTER COLUMN id SET NOT NULL;\n",
+   "started_utc": "2026-12-08T05:13:58+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "6": {
+   "step": "6",
+   "title": "注文番号のない伝票を追加しようとする",
+   "expect_error": true,
+   "sql": "INSERT INTO workspace.bookshop.orders\nVALUES (NULL, DATE'2026-04-03', 'Kanda', 'A', 1, 1200);\n",
+   "started_utc": "2026-12-08T05:14:03+00:00",
+   "pages": [
+    {
+     "error": "[DELTA_NOT_NULL_CONSTRAINT_VIOLATED] NOT NULL constraint violated for column: id.",
+     "nav": null,
+     "failed_banner": true
+    }
+   ],
+   "errored": true,
+   "as_expected": true
+  },
+  "7": {
+   "step": "7",
+   "title": "二度の失敗の後も件数と合計が変わらない",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders;\n",
+   "started_utc": "2026-12-08T05:14:08+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "6",
+       "11300"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:14:12+00:00"
+}

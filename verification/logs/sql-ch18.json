@@ -1,0 +1,164 @@
+{
+ "file": "sql/ch18.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "営業日ごとの売上と累計",
+   "expect_error": false,
+   "sql": "WITH daily AS (\n  SELECT day, sum(qty * price) AS yen\n  FROM workspace.bookshop.orders\n  GROUP BY day\n)\nSELECT day, yen,\n       sum(yen) OVER (ORDER BY day) AS running_yen\nFROM daily\nORDER BY day;\n",
+   "started_utc": "2026-12-08T05:14:44+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "yen",
+       "running_yen"
+      ],
+      [
+       "2026-04-01",
+       "3200",
+       "3200"
+      ],
+      [
+       "2026-04-02",
+       "3900",
+       "7100"
+      ],
+      [
+       "2026-04-03",
+       "4200",
+       "11300"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "店舗ごとに分けた累計",
+   "expect_error": false,
+   "sql": "WITH daily AS (\n  SELECT shop, day, sum(qty * price) AS yen\n  FROM workspace.bookshop.orders\n  GROUP BY shop, day\n)\nSELECT shop, day, yen,\n       sum(yen) OVER (PARTITION BY shop ORDER BY day) AS running_yen\nFROM daily\nORDER BY shop, day;\n",
+   "started_utc": "2026-12-08T05:14:49+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "day",
+       "yen",
+       "running_yen"
+      ],
+      [
+       "Kanda",
+       "2026-04-01",
+       "2400",
+       "2400"
+      ],
+      [
+       "Kanda",
+       "2026-04-02",
+       "2400",
+       "4800"
+      ],
+      [
+       "Kanda",
+       "2026-04-03",
+       "3000",
+       "7800"
+      ],
+      [
+       "Ueno",
+       "2026-04-01",
+       "800",
+       "800"
+      ],
+      [
+       "Ueno",
+       "2026-04-02",
+       "1500",
+       "2300"
+      ],
+      [
+       "Ueno",
+       "2026-04-03",
+       "1200",
+       "3500"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "店舗の中で明細金額の順位を付ける",
+   "expect_error": false,
+   "sql": "SELECT shop, id, qty * price AS amount,\n       rank() OVER (PARTITION BY shop ORDER BY qty * price DESC) AS rank_in_shop\nFROM workspace.bookshop.orders\nORDER BY shop, rank_in_shop, id;\n",
+   "started_utc": "2026-12-08T05:14:54+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "id",
+       "amount",
+       "rank_in_shop"
+      ],
+      [
+       "Kanda",
+       "105",
+       "3000",
+       "1"
+      ],
+      [
+       "Kanda",
+       "101",
+       "2400",
+       "2"
+      ],
+      [
+       "Kanda",
+       "103",
+       "2400",
+       "2"
+      ],
+      [
+       "Ueno",
+       "104",
+       "1500",
+       "1"
+      ],
+      [
+       "Ueno",
+       "106",
+       "1200",
+       "2"
+      ],
+      [
+       "Ueno",
+       "102",
+       "800",
+       "3"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:14:57+00:00"
+}

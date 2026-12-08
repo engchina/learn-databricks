@@ -1,0 +1,30 @@
+{
+ "file": "practice/ch13.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "注文の単価がマスターの定価と食い違う件数",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS mismatched\nFROM workspace.bookshop.orders AS o\nJOIN workspace.bookshop.books AS b\n  ON o.book = b.book\nWHERE o.price <> b.list_price;\n",
+   "started_utc": "2026-12-08T05:12:07+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "mismatched"
+      ],
+      [
+       "0"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:12:10+00:00"
+}

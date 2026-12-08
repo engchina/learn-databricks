@@ -1,0 +1,112 @@
+{
+ "file": "sql/ch15.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "原票の欠損と範囲外の値を数える",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS rows,\n       count_if(id IS NULL) AS null_id,\n       count_if(day IS NULL) AS null_day,\n       count_if(qty IS NULL OR qty <= 0) AS bad_qty,\n       count_if(price IS NULL OR price <= 0) AS bad_price,\n       count_if(shop NOT IN ('Kanda', 'Ueno')) AS unknown_shop\nFROM workspace.bookshop.orders;\n",
+   "started_utc": "2026-12-08T05:12:47+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "rows",
+       "null_id",
+       "null_day",
+       "bad_qty",
+       "bad_price",
+       "unknown_shop"
+      ],
+      [
+       "6",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "問題のある伝票を混ぜて同じ集計をする",
+   "expect_error": false,
+   "sql": "WITH slips AS (\n  SELECT *\n  FROM VALUES\n    (101, DATE'2026-04-01', 'Kanda', 'A', 2, 1200),\n    (107, CAST(NULL AS DATE), 'Kanda', 'A', 1, 1200),\n    (108, DATE'2026-04-03', 'Ueno', 'B', 0, 800),\n    (109, DATE'2026-04-03', 'Shibuya', 'C', 1, 1500),\n    (110, DATE'2026-04-03', 'Kanda', 'A', 1, CAST(NULL AS INT))\n    AS t(id, day, shop, book, qty, price)\n)\nSELECT count(*) AS rows,\n       count_if(id IS NULL) AS null_id,\n       count_if(day IS NULL) AS null_day,\n       count_if(qty IS NULL OR qty <= 0) AS bad_qty,\n       count_if(price IS NULL OR price <= 0) AS bad_price,\n       count_if(shop NOT IN ('Kanda', 'Ueno')) AS unknown_shop\nFROM slips;\n",
+   "started_utc": "2026-12-08T05:12:52+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "rows",
+       "null_id",
+       "null_day",
+       "bad_qty",
+       "bad_price",
+       "unknown_shop"
+      ],
+      [
+       "5",
+       "0",
+       "1",
+       "1",
+       "1",
+       "1"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "問題のある伝票に理由を付けて一覧する",
+   "expect_error": false,
+   "sql": "WITH slips AS (\n  SELECT *\n  FROM VALUES\n    (101, DATE'2026-04-01', 'Kanda', 'A', 2, 1200),\n    (107, CAST(NULL AS DATE), 'Kanda', 'A', 1, 1200),\n    (108, DATE'2026-04-03', 'Ueno', 'B', 0, 800),\n    (109, DATE'2026-04-03', 'Shibuya', 'C', 1, 1500),\n    (110, DATE'2026-04-03', 'Kanda', 'A', 1, CAST(NULL AS INT))\n    AS t(id, day, shop, book, qty, price)\n)\nSELECT id,\n       concat_ws(' / ',\n         CASE WHEN day IS NULL THEN '営業日なし' END,\n         CASE WHEN qty IS NULL OR qty <= 0 THEN '冊数が不正' END,\n         CASE WHEN price IS NULL OR price <= 0 THEN '単価なし' END,\n         CASE WHEN shop NOT IN ('Kanda', 'Ueno') THEN '店舗不明' END\n       ) AS reason\nFROM slips\nWHERE day IS NULL\n   OR qty IS NULL OR qty <= 0\n   OR price IS NULL OR price <= 0\n   OR shop NOT IN ('Kanda', 'Ueno')\nORDER BY id;\n",
+   "started_utc": "2026-12-08T05:12:57+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "reason"
+      ],
+      [
+       "107",
+       "営業日なし"
+      ],
+      [
+       "108",
+       "冊数が不正"
+      ],
+      [
+       "109",
+       "店舗不明"
+      ],
+      [
+       "110",
+       "単価なし"
+      ]
+     ],
+     "row_count": "4",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:13:00+00:00"
+}

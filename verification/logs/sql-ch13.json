@@ -1,0 +1,109 @@
+{
+ "file": "sql/ch13.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "書籍ごとの販売冊数を、売れていない書籍も含めて数える",
+   "expect_error": false,
+   "sql": "SELECT b.book, b.title, coalesce(sum(o.qty), 0) AS books\nFROM workspace.bookshop.books AS b\nLEFT JOIN workspace.bookshop.orders AS o\n  ON b.book = o.book\nGROUP BY b.book, b.title\nORDER BY b.book;\n",
+   "started_utc": "2026-12-08T05:11:51+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "book",
+       "title",
+       "books"
+      ],
+      [
+       "A",
+       "はじめての統計",
+       "3"
+      ],
+      [
+       "B",
+       "神田古書街めぐり",
+       "4"
+      ],
+      [
+       "C",
+       "データで読む東京",
+       "3"
+      ],
+      [
+       "D",
+       "上野の美術館案内",
+       "0"
+      ]
+     ],
+     "row_count": "4",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "マスターにない書籍の注文を探す",
+   "expect_error": false,
+   "sql": "SELECT o.*\nFROM workspace.bookshop.orders AS o\nLEFT ANTI JOIN workspace.bookshop.books AS b\n  ON o.book = b.book;\n",
+   "started_utc": "2026-12-08T05:11:57+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price"
+      ]
+     ],
+     "row_count": "0",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "届いたばかりの伝票を同じ方法で調べる",
+   "expect_error": false,
+   "sql": "WITH incoming AS (\n  SELECT *\n  FROM VALUES\n    (107, DATE'2026-04-03', 'Kanda', 'A', 1, 1200),\n    (108, DATE'2026-04-03', 'Ueno', 'E', 1, 900)\n    AS t(id, day, shop, book, qty, price)\n)\nSELECT i.*\nFROM incoming AS i\nLEFT ANTI JOIN workspace.bookshop.books AS b\n  ON i.book = b.book;\n",
+   "started_utc": "2026-12-08T05:12:02+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price"
+      ],
+      [
+       "108",
+       "2026-04-03",
+       "Ueno",
+       "E",
+       "1",
+       "900"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:12:05+00:00"
+}

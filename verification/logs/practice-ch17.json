@@ -1,0 +1,36 @@
+{
+ "file": "practice/ch17.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "売上が 3,500 円以上の営業日",
+   "expect_error": false,
+   "sql": "WITH daily AS (\n  SELECT day, sum(qty * price) AS yen\n  FROM workspace.bookshop.orders\n  GROUP BY day\n)\nSELECT day, yen\nFROM daily\nWHERE yen >= 3500\nORDER BY day;\n",
+   "started_utc": "2026-12-08T05:14:39+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "yen"
+      ],
+      [
+       "2026-04-02",
+       "3900"
+      ],
+      [
+       "2026-04-03",
+       "4200"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:14:42+00:00"
+}

@@ -1,0 +1,32 @@
+{
+ "file": "practice/ch15.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "注文番号の重複がないか確かめる",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS rows, count(DISTINCT id) AS distinct_ids\nFROM workspace.bookshop.orders;\n",
+   "started_utc": "2026-12-08T05:13:02+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "rows",
+       "distinct_ids"
+      ],
+      [
+       "6",
+       "6"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:13:05+00:00"
+}

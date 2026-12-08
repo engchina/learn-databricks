@@ -1,0 +1,191 @@
+{
+ "file": "sql/ch12.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "書籍マスターのテーブルを作る",
+   "expect_error": false,
+   "sql": "CREATE OR REPLACE TABLE workspace.bookshop.books (\n  book STRING NOT NULL COMMENT '書籍コード',\n  title STRING COMMENT '書名',\n  list_price INT COMMENT '定価（円）'\n)\nCOMMENT '書籍マスター';\n",
+   "started_utc": "2026-12-08T05:11:15+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "書籍マスターに 4 冊を登録する",
+   "expect_error": false,
+   "sql": "INSERT INTO workspace.bookshop.books VALUES\n  ('A', 'はじめての統計', 1200),\n  ('B', '神田古書街めぐり', 800),\n  ('C', 'データで読む東京', 1500),\n  ('D', '上野の美術館案内', 2000);\n",
+   "started_utc": "2026-12-08T05:11:21+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "num_affected_rows",
+       "num_inserted_rows"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "書籍マスターを確かめる",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop.books ORDER BY book;\n",
+   "started_utc": "2026-12-08T05:11:28+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "book",
+       "title",
+       "list_price"
+      ],
+      [
+       "A",
+       "はじめての統計",
+       "1200"
+      ],
+      [
+       "B",
+       "神田古書街めぐり",
+       "800"
+      ],
+      [
+       "C",
+       "データで読む東京",
+       "1500"
+      ],
+      [
+       "D",
+       "上野の美術館案内",
+       "2000"
+      ]
+     ],
+     "row_count": "4",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "4": {
+   "step": "4",
+   "title": "注文に書名を結び付ける",
+   "expect_error": false,
+   "sql": "SELECT o.id, o.shop, o.book, b.title, o.qty, o.qty * o.price AS amount\nFROM workspace.bookshop.orders AS o\nJOIN workspace.bookshop.books AS b\n  ON o.book = b.book\nORDER BY o.id;\n",
+   "started_utc": "2026-12-08T05:11:33+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "shop",
+       "book",
+       "title",
+       "qty",
+       "amount"
+      ],
+      [
+       "101",
+       "Kanda",
+       "A",
+       "はじめての統計",
+       "2",
+       "2400"
+      ],
+      [
+       "102",
+       "Ueno",
+       "B",
+       "神田古書街めぐり",
+       "1",
+       "800"
+      ],
+      [
+       "103",
+       "Kanda",
+       "B",
+       "神田古書街めぐり",
+       "3",
+       "2400"
+      ],
+      [
+       "104",
+       "Ueno",
+       "C",
+       "データで読む東京",
+       "1",
+       "1500"
+      ],
+      [
+       "105",
+       "Kanda",
+       "C",
+       "データで読む東京",
+       "2",
+       "3000"
+      ],
+      [
+       "106",
+       "Ueno",
+       "A",
+       "はじめての統計",
+       "1",
+       "1200"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "5": {
+   "step": "5",
+   "title": "結んだ後も件数と合計が変わらないことを確かめる",
+   "expect_error": false,
+   "sql": "SELECT count(*) AS orders, sum(o.qty * o.price) AS yen\nFROM workspace.bookshop.orders AS o\nJOIN workspace.bookshop.books AS b\n  ON o.book = b.book;\n",
+   "started_utc": "2026-12-08T05:11:38+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "orders",
+       "yen"
+      ],
+      [
+       "6",
+       "11300"
+      ]
+     ],
+     "row_count": "1",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:11:42+00:00"
+}

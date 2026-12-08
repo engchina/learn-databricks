@@ -1,0 +1,134 @@
+{
+ "file": "sql/ch11.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "一つの営業日の注文を選ぶ",
+   "expect_error": false,
+   "sql": "SELECT id, day, shop, book, qty, price\nFROM workspace.bookshop.orders\nWHERE day = DATE'2026-04-02'\nORDER BY id;\n",
+   "started_utc": "2026-12-08T05:10:48+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "book",
+       "qty",
+       "price"
+      ],
+      [
+       "103",
+       "2026-04-02",
+       "Kanda",
+       "B",
+       "3",
+       "800"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "Ueno",
+       "C",
+       "1",
+       "1500"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "営業日の範囲で選ぶ",
+   "expect_error": false,
+   "sql": "SELECT id, day, shop, qty * price AS amount\nFROM workspace.bookshop.orders\nWHERE day BETWEEN DATE'2026-04-02' AND DATE'2026-04-03'\nORDER BY id;\n",
+   "started_utc": "2026-12-08T05:10:53+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "id",
+       "day",
+       "shop",
+       "amount"
+      ],
+      [
+       "103",
+       "2026-04-02",
+       "Kanda",
+       "2400"
+      ],
+      [
+       "104",
+       "2026-04-02",
+       "Ueno",
+       "1500"
+      ],
+      [
+       "105",
+       "2026-04-03",
+       "Kanda",
+       "3000"
+      ],
+      [
+       "106",
+       "2026-04-03",
+       "Ueno",
+       "1200"
+      ]
+     ],
+     "row_count": "4",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "3": {
+   "step": "3",
+   "title": "営業日ごとに件数と売上を求める",
+   "expect_error": false,
+   "sql": "SELECT day, count(*) AS orders, sum(qty * price) AS yen\nFROM workspace.bookshop.orders\nGROUP BY day\nORDER BY day;\n",
+   "started_utc": "2026-12-08T05:10:59+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "orders",
+       "yen"
+      ],
+      [
+       "2026-04-01",
+       "2",
+       "3200"
+      ],
+      [
+       "2026-04-02",
+       "2",
+       "3900"
+      ],
+      [
+       "2026-04-03",
+       "2",
+       "4200"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:11:03+00:00"
+}

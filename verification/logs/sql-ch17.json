@@ -1,0 +1,92 @@
+{
+ "file": "sql/ch17.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "明細から営業日・店舗ごとの売上を二段階で作る",
+   "expect_error": false,
+   "sql": "WITH lines AS (\n  SELECT day, shop, qty * price AS amount\n  FROM workspace.bookshop.orders\n),\ndaily AS (\n  SELECT day, shop, sum(amount) AS yen\n  FROM lines\n  GROUP BY day, shop\n)\nSELECT *\nFROM daily\nORDER BY day, shop;\n",
+   "started_utc": "2026-12-08T05:14:29+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "shop",
+       "yen"
+      ],
+      [
+       "2026-04-01",
+       "Kanda",
+       "2400"
+      ],
+      [
+       "2026-04-01",
+       "Ueno",
+       "800"
+      ],
+      [
+       "2026-04-02",
+       "Kanda",
+       "2400"
+      ],
+      [
+       "2026-04-02",
+       "Ueno",
+       "1500"
+      ],
+      [
+       "2026-04-03",
+       "Kanda",
+       "3000"
+      ],
+      [
+       "2026-04-03",
+       "Ueno",
+       "1200"
+      ]
+     ],
+     "row_count": "6",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "店舗別の売上と全店に占める割合を三段階で求める",
+   "expect_error": false,
+   "sql": "WITH lines AS (\n  SELECT shop, qty * price AS amount\n  FROM workspace.bookshop.orders\n),\nby_shop AS (\n  SELECT shop, sum(amount) AS yen\n  FROM lines\n  GROUP BY shop\n),\ntotal AS (\n  SELECT sum(yen) AS total_yen\n  FROM by_shop\n)\nSELECT shop, yen, round(yen * 100.0 / total_yen, 1) AS share_pct\nFROM by_shop\nCROSS JOIN total\nORDER BY shop;\n",
+   "started_utc": "2026-12-08T05:14:34+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "shop",
+       "yen",
+       "share_pct"
+      ],
+      [
+       "Kanda",
+       "7800",
+       "69.0"
+      ],
+      [
+       "Ueno",
+       "3500",
+       "31.0"
+      ]
+     ],
+     "row_count": "2",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:14:37+00:00"
+}

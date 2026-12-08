@@ -1,0 +1,60 @@
+{
+ "file": "practice/ch14.sql",
+ "steps": {
+  "1": {
+   "step": "1",
+   "title": "営業日ごとの売上のビューを作る",
+   "expect_error": false,
+   "sql": "CREATE OR REPLACE VIEW workspace.bookshop.daily_sales\nCOMMENT '営業日ごとの件数と売上'\nAS\nSELECT day, count(*) AS orders, sum(amount) AS yen\nFROM workspace.bookshop.order_lines\nGROUP BY day;\n",
+   "started_utc": "2026-12-08T05:12:37+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "text": "OK",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  },
+  "2": {
+   "step": "2",
+   "title": "作ったビューを読む",
+   "expect_error": false,
+   "sql": "SELECT * FROM workspace.bookshop.daily_sales ORDER BY day;\n",
+   "started_utc": "2026-12-08T05:12:42+00:00",
+   "pages": [
+    {
+     "nav": null,
+     "rows": [
+      [
+       "day",
+       "orders",
+       "yen"
+      ],
+      [
+       "2026-04-01",
+       "2",
+       "3200"
+      ],
+      [
+       "2026-04-02",
+       "2",
+       "3900"
+      ],
+      [
+       "2026-04-03",
+       "2",
+       "4200"
+      ]
+     ],
+     "row_count": "3",
+     "failed_banner": false
+    }
+   ],
+   "errored": false,
+   "as_expected": true
+  }
+ },
+ "updated_utc": "2026-12-08T05:12:45+00:00"
+}
