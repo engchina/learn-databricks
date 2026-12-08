@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_sql_steps import ROOT, ab, ev  # noqa: E402
+from run_sql_steps import ROOT, ab, ev, sent_commands, squash, wait_synced  # noqa: E402
 
 CELLS = "document.querySelectorAll('[data-testid=\"notebook-cell-container\"]')"
 # ノートブックは画面から遠いセルを描かないので、何番目の要素かではなく、セルの見出しの番号でセルを探す
@@ -73,6 +73,73 @@ def set_cell(n, text):
     return ev(js)
 
 
+def get_cell(n):
+    """見出しが n のセルの、エディタの本文を返す。"""
+    js = """(()=>{const c=%s;if(!c)return null;
+     const ed=monaco.editor.getEditors().find(e=>c.contains(e.getDomNode()));return ed?ed.getModel().getValue():null})()""" % (FIND % n)
+    return ev(js)
+
+
+def ensure_monaco():
+    """エディタの部品 monaco がページから見えることを確かめる。
+
+    ページを開いたとき、まれに monaco がページから見えないままになり、
+    セルに本文を書けなくなる。そのときはページを開き直す。
+    """
+    for attempt in range(3):
+        if ev('typeof monaco') == 'object':
+            return
+        # 開き直しても Python の変数は残る（2026-12-08 に確かめた）
+        print('  (エディタの部品が読み込まれていないので、ノートブックを開き直します)')
+        ab('open', ab('get', 'url'))
+        for _ in range(30):
+            time.sleep(1)
+            if ev("typeof monaco==='object'&&%s.length>0" % CELLS) is True:
+                break
+        time.sleep(3)
+    if ev('typeof monaco') != 'object':
+        raise RuntimeError('エディタの部品 monaco が読み込まれません')
+
+
+def write_cell(n, text):
+    """セルに本文を書き、その本文が updateCmd でサーバーに届いたことを確かめる。
+
+    ノートブックを開いた直後は、エディタがまだ変更を受け取っていないことがある。
+    そのときは本文がサーバーに届かず、実行ボタンでは前の本文が実行される
+    （SQL エディタと同じ。2026-12-08 に、害のない print の目印で再現した）。
+    """
+    ensure_monaco()
+    ensure(n)
+    already = squash(get_cell(n)) == squash(text)  # 同じ本文なら updateCmd は送られない
+    ab('network', 'requests', '--clear')
+    for attempt in range(5):
+        shown = set_cell(n, text)
+        time.sleep(0.5)
+        ab('press', 'Escape')
+        if isinstance(shown, str) and shown.strip() == text.strip() and (already or wait_synced(text)):
+            break
+        print(f'  (セル {n} が入力を受け取っていないので、入れ直します)')
+        time.sleep(2 + attempt)
+        ensure_monaco()
+    else:
+        raise RuntimeError(f'セル {n} に書き込めません（サーバーに本文が届きません）')
+    time.sleep(1)
+    if squash(get_cell(n)) != squash(text):  # 押す直前にもう一度確かめる
+        raise RuntimeError(f'実行の直前に、セル {n} の本文が別の本文に戻りました')
+    ab('network', 'requests', '--clear')
+
+
+def check_sent(n, text):
+    """実際に実行された本文が、書いた本文と同じかを確かめる。違えば記録を残さずに止める。"""
+    ran = [t for kind, t in sent_commands() if kind == 'run']
+    if not ran:
+        raise RuntimeError(f'セル {n} の実行のリクエスト（runCmd）が見つかりません')
+    wrong = [t for t in ran if squash(t) != squash(text)]
+    if wrong:
+        raise RuntimeError(f'セル {n} で、書いた本文ではなく別の本文が実行されました。'
+                           '表やファイルの中身を確かめてください。実行された本文：\n' + wrong[0])
+
+
 def ensure(n):
     """見出しが n のセルを画面に出す。見つからなければ、近いセルの方へ少しずつスクロールする。"""
     for _ in range(30):
@@ -80,8 +147,9 @@ def ensure(n):
             time.sleep(0.8)
             return
         titles = ev(TITLES) or []
-        if not titles:
-            break
+        if not isinstance(titles, list) or not titles:  # 開いた直後で、まだセルが描かれていない
+            time.sleep(1)
+            continue
         go_down = max(titles) < n
         ev("(()=>{const cs=[...%s];const c=cs[%s];c.scrollIntoView({block:'%s'});return 1})()"
            % (CELLS, 'cs.length-1' if go_down else '0', 'start' if go_down else 'end'))
@@ -152,12 +220,10 @@ def main():
         if only and c['step'] not in only:
             continue
         n = int(re.match(r'\d+', c['step']).group())  # 11b のように、同じセルを条件を変えて実行し直す記録も書ける
-        shown = set_cell(n, c['sql'].rstrip('\n'))
-        if not isinstance(shown, str) or shown.strip() != c['sql'].strip():
-            raise RuntimeError(f'セル {n} に書き込めません: {shown!r}')
-        time.sleep(0.5)
-        ab('press', 'Escape')
+        text = c['sql'].rstrip('\n')
+        write_cell(n, text)
         started, out = run_cell(n)
+        check_sent(n, text)
         errored = bool(out.get('error'))
         passed = errored == c['expect_error']
         ok &= passed
